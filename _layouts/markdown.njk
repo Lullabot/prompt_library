@@ -41,6 +41,9 @@ pageKind: item
         {% if date %}
         <div><dt>Added</dt><dd><time datetime="{{ date | date }}">{{ date | date }}</time></dd></div>
         {% endif %}
+        {% if skillSource %}
+        <div class="ds-meta-wide"><dt>Source</dt><dd><a class="ds-link" href="{{ skillSource.url }}" target="_blank" rel="noopener">{{ skillSource.repo }} @ <code>{{ skillSource.commit }}</code></a></dd></div>
+        {% endif %}
         {% if tags and tags.length > 0 %}
         <div class="ds-meta-wide">
           <dt>Tags</dt>

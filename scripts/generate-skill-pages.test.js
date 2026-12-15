@@ -6,7 +6,15 @@ const os = require('os');
 
 const { execFileSync } = require('child_process');
 
-const { readSkill, buildPageContent, gitMetaForSkill, VALID_DISCIPLINES, GenerateSkillsError } = require('./generate-skill-pages');
+const {
+  readSkill,
+  buildPageContent,
+  gitMetaForSkill,
+  gitSourceForSkill,
+  parseGitHubRemote,
+  VALID_DISCIPLINES,
+  GenerateSkillsError,
+} = require('./generate-skill-pages');
 
 // These tests rely on the lullabot-skills submodule being initialized.
 // They exercise the real fixtures rather than synthesizing fake ones,
@@ -419,4 +427,266 @@ test('readSkill preserves SKILL.md content verbatim', () => {
   } finally {
     cleanup();
   }
+});
+
+// --- Sidecar meta.yml + source attribution -------------------------------
+//
+// A vendor repo whose skill folder ships only SKILL.md, plus a separate
+// `_skills-meta/<name>/meta.yml` sidecar maintained in this repo.
+
+const SIDECAR_SKILL_MD = '---\nname: ext\ndescription: A third-party skill\n---\n# ext\n';
+const SIDECAR_META = 'title: From Sidecar\ndiscipline: design\ndate: "2026-05-01"\n';
+const BUNDLED_META = 'title: From Bundle\ndiscipline: development\ndate: "2026-01-01"\n';
+
+// A git-backed vendor checkout with an `ext/` skill folder, an `origin`
+// remote, and an (initially empty) sidecar meta dir next to it.
+function makeSidecarFixture({ remote = 'https://github.com/Lullabot/ext-skills.git', files = {} } = {}) {
+  const repo = makeGitFixture();
+  repo.commit({
+    files: { 'ext/SKILL.md': SIDECAR_SKILL_MD, ...files },
+    message: 'Add ext skill',
+    date: '2026-04-01T12:00:00Z',
+  });
+  if (remote) {
+    execFileSync('git', ['-C', repo.vendorDir, 'remote', 'add', 'origin', remote]);
+  }
+  const metaDir = fs.mkdtempSync(path.join(os.tmpdir(), 'skill-meta-test-'));
+  const head = execFileSync('git', ['-C', repo.vendorDir, 'rev-parse', 'HEAD'], { encoding: 'utf8' }).trim();
+  return {
+    vendorDir: repo.vendorDir,
+    metaDir,
+    head,
+    writeSidecar(contents) {
+      fs.mkdirSync(path.join(metaDir, 'ext'), { recursive: true });
+      fs.writeFileSync(path.join(metaDir, 'ext', 'meta.yml'), contents);
+    },
+    cleanup() {
+      repo.cleanup();
+      fs.rmSync(metaDir, { recursive: true, force: true });
+    },
+  };
+}
+
+test('readSkill falls back to a sidecar meta.yml when the skill folder has none', () => {
+  const fx = makeSidecarFixture();
+  try {
+    fx.writeSidecar(SIDECAR_META);
+    const skill = readSkill('ext', fx.vendorDir, fx.metaDir);
+    assert.equal(skill.metaFrom, 'sidecar');
+    assert.equal(skill.meta.title, 'From Sidecar');
+    assert.equal(skill.meta.discipline, 'design');
+    // Git-derived values still come from the vendor checkout.
+    assert.equal(skill.meta.lastUpdated, '2026-04-01');
+  } finally {
+    fx.cleanup();
+  }
+});
+
+test('readSkill uses the bundled meta.yml when there is no sidecar', () => {
+  const fx = makeSidecarFixture({ files: { 'ext/meta.yml': BUNDLED_META } });
+  try {
+    const skill = readSkill('ext', fx.vendorDir, fx.metaDir);
+    assert.equal(skill.metaFrom, 'bundled');
+    assert.equal(skill.meta.title, 'From Bundle');
+  } finally {
+    fx.cleanup();
+  }
+});
+
+test('readSkill prefers the bundled meta.yml when both it and a sidecar exist', () => {
+  const fx = makeSidecarFixture({ files: { 'ext/meta.yml': BUNDLED_META } });
+  try {
+    fx.writeSidecar(SIDECAR_META);
+    const skill = readSkill('ext', fx.vendorDir, fx.metaDir);
+    assert.equal(skill.metaFrom, 'bundled');
+    assert.equal(skill.meta.title, 'From Bundle');
+    assert.equal(skill.meta.discipline, 'development');
+  } finally {
+    fx.cleanup();
+  }
+});
+
+test('readSkill names both candidate paths when neither meta.yml exists', () => {
+  const fx = makeSidecarFixture();
+  try {
+    assert.throws(
+      () => readSkill('ext', fx.vendorDir, fx.metaDir),
+      (err) =>
+        err instanceof GenerateSkillsError &&
+        /Missing meta\.yml/.test(err.message) &&
+        err.message.includes(`${path.join(path.basename(fx.vendorDir), 'ext')}/meta.yml`) &&
+        err.message.includes(path.join(path.basename(fx.metaDir), 'ext', 'meta.yml'))
+    );
+  } finally {
+    fx.cleanup();
+  }
+});
+
+test('readSkill reports validation errors against the sidecar file', () => {
+  const fx = makeSidecarFixture();
+  try {
+    fx.writeSidecar('discipline: design\ndate: "2026-05-01"\n');
+    assert.throws(
+      () => readSkill('ext', fx.vendorDir, fx.metaDir),
+      (err) =>
+        err instanceof GenerateSkillsError &&
+        /Missing title in .*skill-meta-test-.*ext[\\/]meta\.yml/.test(err.message)
+    );
+  } finally {
+    fx.cleanup();
+  }
+});
+
+test('readSkill rejects a sidecar-backed skill from a non-Lullabot repo', () => {
+  const fx = makeSidecarFixture({ remote: 'https://github.com/someone-else/skills.git' });
+  try {
+    fx.writeSidecar(SIDECAR_META);
+    assert.throws(
+      () => readSkill('ext', fx.vendorDir, fx.metaDir),
+      (err) =>
+        err instanceof GenerateSkillsError &&
+        /comes from someone-else\/skills/.test(err.message) &&
+        /only accepted for repos owned by: Lullabot/.test(err.message)
+    );
+  } finally {
+    fx.cleanup();
+  }
+});
+
+test('readSkill rejects a sidecar-backed skill whose source cannot be determined', () => {
+  const fx = makeSidecarFixture({ remote: null });
+  try {
+    fx.writeSidecar(SIDECAR_META);
+    assert.throws(
+      () => readSkill('ext', fx.vendorDir, fx.metaDir),
+      (err) =>
+        err instanceof GenerateSkillsError &&
+        /Cannot determine the upstream GitHub repo/.test(err.message)
+    );
+  } finally {
+    fx.cleanup();
+  }
+});
+
+test('readSkill does not restrict the source of skills with a bundled meta.yml', () => {
+  const fx = makeSidecarFixture({
+    remote: 'https://github.com/someone-else/skills.git',
+    files: { 'ext/meta.yml': BUNDLED_META },
+  });
+  try {
+    const skill = readSkill('ext', fx.vendorDir, fx.metaDir);
+    assert.equal(skill.source.repo, 'someone-else/skills');
+  } finally {
+    fx.cleanup();
+  }
+});
+
+test('parseGitHubRemote accepts the GitHub remote forms git writes', () => {
+  const want = { owner: 'Lullabot', repo: 'lullabot-skills' };
+  assert.deepEqual(parseGitHubRemote('https://github.com/Lullabot/lullabot-skills.git'), want);
+  assert.deepEqual(parseGitHubRemote('https://github.com/Lullabot/lullabot-skills'), want);
+  assert.deepEqual(parseGitHubRemote('https://github.com/Lullabot/lullabot-skills/'), want);
+  assert.deepEqual(parseGitHubRemote('git' + '@github.com:Lullabot/lullabot-skills.git'), want);
+  assert.deepEqual(parseGitHubRemote('ssh://git' + '@github.com/Lullabot/lullabot-skills.git'), want);
+  assert.deepEqual(parseGitHubRemote('https://x-access-token:abc' + '@github.com/Lullabot/lullabot-skills.git'), want);
+  assert.deepEqual(parseGitHubRemote('https://github.com/Lullabot/x.y-skills.git'), { owner: 'Lullabot', repo: 'x.y-skills' });
+});
+
+test('parseGitHubRemote rejects non-GitHub and malformed remotes', () => {
+  assert.equal(parseGitHubRemote(''), null);
+  assert.equal(parseGitHubRemote(null), null);
+  assert.equal(parseGitHubRemote('https://gitlab.com/Lullabot/skills.git'), null);
+  assert.equal(parseGitHubRemote('https://github.com.evil.example/Lullabot/skills.git'), null);
+  assert.equal(parseGitHubRemote('https://github.com/Lullabot'), null);
+  assert.equal(parseGitHubRemote('/srv/git/skills.git'), null);
+});
+
+test('gitSourceForSkill links to the skill folder at the pinned commit', () => {
+  const fx = makeSidecarFixture({ remote: 'git' + '@github.com:Lullabot/ext-skills.git' });
+  try {
+    const source = gitSourceForSkill('ext', fx.vendorDir);
+    assert.deepEqual(source, {
+      repo: 'Lullabot/ext-skills',
+      commit: fx.head,
+      shortCommit: fx.head.slice(0, 7),
+      url: `https://github.com/Lullabot/ext-skills/tree/${fx.head}/ext`,
+    });
+  } finally {
+    fx.cleanup();
+  }
+});
+
+test('gitSourceForSkill links to the repo root when the skill is its own repo', () => {
+  // A third-party skill added as its own submodule has SKILL.md at its repo
+  // root. Model that by treating the git fixture itself as the skill folder.
+  const { vendorDir: skillRepo, commit, cleanup } = makeGitFixture();
+  try {
+    commit({
+      files: { 'SKILL.md': '---\nname: solo\ndescription: x\n---\n# solo\n' },
+      message: 'init',
+      date: '2026-04-01T12:00:00Z',
+    });
+    execFileSync('git', ['-C', skillRepo, 'remote', 'add', 'origin', 'https://github.com/Lullabot/solo-skill.git']);
+    const head = execFileSync('git', ['-C', skillRepo, 'rev-parse', 'HEAD'], { encoding: 'utf8' }).trim();
+
+    const source = gitSourceForSkill(path.basename(skillRepo), path.dirname(skillRepo));
+    assert.equal(source.repo, 'Lullabot/solo-skill');
+    assert.equal(source.url, `https://github.com/Lullabot/solo-skill/tree/${head}`);
+  } finally {
+    cleanup();
+  }
+});
+
+test('gitSourceForSkill returns null outside a GitHub checkout', () => {
+  const { vendorDir, cleanup } = makeFixture({
+    'SKILL.md': '---\nname: x\ndescription: x\n---\n# x\n',
+  });
+  try {
+    assert.equal(gitSourceForSkill('bad-skill', vendorDir), null);
+  } finally {
+    cleanup();
+  }
+  const fx = makeSidecarFixture({ remote: 'https://gitlab.com/Lullabot/ext-skills.git' });
+  try {
+    assert.equal(gitSourceForSkill('ext', fx.vendorDir), null);
+  } finally {
+    fx.cleanup();
+  }
+});
+
+test('buildPageContent emits skillSource frontmatter when the source is known', () => {
+  const fx = makeSidecarFixture();
+  try {
+    fx.writeSidecar(SIDECAR_META);
+    const page = buildPageContent(readSkill('ext', fx.vendorDir, fx.metaDir));
+    const fm = require('gray-matter')(page).data;
+    assert.deepEqual(fm.skillSource, {
+      repo: 'Lullabot/ext-skills',
+      commit: fx.head.slice(0, 7),
+      url: `https://github.com/Lullabot/ext-skills/tree/${fx.head}/ext`,
+    });
+  } finally {
+    fx.cleanup();
+  }
+});
+
+test('buildPageContent omits skillSource when the source is unknown', () => {
+  const { vendorDir, cleanup } = makeFixture({
+    'SKILL.md': '---\nname: x\ndescription: y\n---\n# x\n',
+    'meta.yml': 'title: X\ndiscipline: development\ndate: "2025-01-01"\n',
+  });
+  try {
+    const page = buildPageContent(readSkill('bad-skill', vendorDir));
+    assert.doesNotMatch(page, /^skillSource:/m);
+  } finally {
+    cleanup();
+  }
+});
+
+test('readSkill attributes lullabot-skills folders to the pinned submodule commit', { skip: !vendorAvailable() }, () => {
+  const skill = readSkill('cloudflare-tunnel');
+  const head = execFileSync('git', ['-C', VENDOR_DIR, 'rev-parse', 'HEAD'], { encoding: 'utf8' }).trim();
+  assert.equal(skill.metaFrom, 'bundled');
+  assert.equal(skill.source.repo, 'Lullabot/lullabot-skills');
+  assert.equal(skill.source.url, `https://github.com/Lullabot/lullabot-skills/tree/${head}/cloudflare-tunnel`);
 });

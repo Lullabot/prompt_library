@@ -76,11 +76,26 @@ To bump manually (e.g. while developing locally): `git submodule update --remote
 
 **Build flow:**
 1. `npm start` / `npm run build` triggers `prestart` / `prebuild` → `node scripts/generate-skill-pages.js`
-2. Generator walks `_skills-vendor/*/`, reads `SKILL.md` + `meta.yml`, writes `<discipline>/skills/<name>.md` (prompt-library frontmatter wrapping the SKILL.md body in five backticks) and copies resource files to `<discipline>/skills/<name>/`
+2. Generator walks `_skills-vendor/*/`, reads `SKILL.md` + `meta.yml` (from the skill folder, or the `_skills-meta/` sidecar — see below), writes `<discipline>/skills/<name>.md` (prompt-library frontmatter wrapping the SKILL.md body in five backticks) and copies resource files to `<discipline>/skills/<name>/`
 3. For each skill, generator queries `git log` of the submodule to derive `lastUpdated` (most recent commit touching the folder) and `changelog` entries from `User-Facing-Change:` commit trailers (see below). `meta.yml` values always win.
-4. Eleventy renders pages and (post-build) extracts raw `SKILL.md` + zip archives, same as before
+4. Generator reads the skill folder's `origin` remote and checked-out commit (`git remote get-url origin` + `git rev-parse HEAD`) and adds a `skillSource` frontmatter field. The skill page renders it as a "Source" line (e.g. `Lullabot/lullabot-skills @ 4c78971`) linking to the skill folder on GitHub at that pinned commit. Skills not checked out from a GitHub remote get no Source line.
+5. Eleventy renders pages and (post-build) extracts raw `SKILL.md` + zip archives, same as before
 
 Generated skill files are gitignored. Don't edit them — the next build wipes and regenerates.
+
+**Sidecar `meta.yml` for third-party skills.** A skill repo that doesn't follow our convention ships only `SKILL.md`. Its metadata can instead live in this repo at `_skills-meta/<name>/meta.yml` (same fields as a bundled `meta.yml`):
+
+```text
+_skills-vendor/
+  xhgui-analyze/         # submodule, contains only SKILL.md
+    SKILL.md
+
+_skills-meta/
+  xhgui-analyze/
+    meta.yml             # discipline, title, date, tags — maintained here
+```
+
+Lookup order is `_skills-vendor/<name>/meta.yml` first, then `_skills-meta/<name>/meta.yml`; a bundled `meta.yml` always wins, so lullabot-skills stays authoritative for its own skills. If neither exists the build fails and names both paths. A sidecar is only accepted when the skill folder's `origin` is a GitHub repo owned by `Lullabot` (`SIDECAR_ALLOWED_OWNERS` in `scripts/generate-skill-pages.js`): a sidecar bypasses lullabot-skills review, so the content itself must come from a repo we control. A sidecar-backed skill from any other owner, or one whose `origin` can't be read, fails the build.
 
 **Changelog convention.** Commits to `lullabot-skills` that should surface on the public site include a `User-Facing-Change:` trailer:
 

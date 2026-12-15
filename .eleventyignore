@@ -15,3 +15,6 @@ node_modules/
 _site/
 .cache/
 .eleventy-cache/
+
+# Sidecar skill metadata — read by scripts/generate-skill-pages.js, not pages
+_skills-meta/

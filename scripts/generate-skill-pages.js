@@ -7,6 +7,10 @@
  * wrapping the SKILL.md body in five backticks) plus copies the skill's
  * resource files to `<discipline>/skills/<name>/`.
  *
+ * meta.yml is read from the skill folder first. Skills whose upstream repo
+ * doesn't carry one (e.g. a vanilla third-party skill repo) can instead keep
+ * it in this repo as a sidecar at `_skills-meta/<name>/meta.yml`.
+ *
  * Generated files are gitignored. The build runs this in `prebuild`, and
  * `npm start` runs it once at startup.
  */
@@ -19,6 +23,12 @@ const matter = require('gray-matter');
 
 const ROOT = path.resolve(__dirname, '..');
 const VENDOR_DIR = path.join(ROOT, '_skills-vendor');
+const META_DIR = path.join(ROOT, '_skills-meta');
+
+// GitHub owners a sidecar-backed skill may be sourced from. A sidecar lets a
+// skill skip the lullabot-skills review flow entirely, so we only accept one
+// whose upstream repo we control.
+const SIDECAR_ALLOWED_OWNERS = ['Lullabot'];
 
 const VALID_DISCIPLINES = new Set([
   'admin',
@@ -128,18 +138,88 @@ function gitMetaForSkill(skillName, vendorDir) {
   return { lastUpdated, changelog };
 }
 
-function readSkill(skillName, vendorDir = VENDOR_DIR) {
+// Turn a git remote URL into a GitHub `owner/repo` slug. Accepts the https,
+// ssh and scp-style forms git writes for GitHub remotes. Returns null for
+// anything that isn't github.com so we never echo an arbitrary (possibly
+// credential-bearing) remote URL onto a public page.
+function parseGitHubRemote(remoteUrl) {
+  if (!remoteUrl) return null;
+  const m = remoteUrl
+    .trim()
+    .match(/^(?:https?:\/\/(?:[^@/]+@)?github\.com\/|ssh:\/\/git@github\.com\/|git@github\.com:)([A-Za-z0-9_.-]+)\/([A-Za-z0-9_.-]+?)(?:\.git)?\/?$/);
+  if (!m) return null;
+  return { owner: m[1], repo: m[2] };
+}
+
+// Read where a skill's files come from: the GitHub repo its folder belongs
+// to (the folder's own submodule, or the enclosing lullabot-skills checkout)
+// and the commit that is pinned there. Returns
+//   { repo: 'owner/name', commit, shortCommit, url }
+// where `url` points at the skill folder on GitHub at that exact commit, or
+// null when the folder isn't in a git checkout or its origin isn't GitHub.
+function gitSourceForSkill(skillName, vendorDir) {
+  const skillDir = path.join(vendorDir, skillName);
+  const git = (args) =>
+    execFileSync('git', ['-C', skillDir, ...args], {
+      encoding: 'utf8',
+      stdio: ['ignore', 'pipe', 'ignore'],
+    }).trim();
+
+  let remote;
+  let commit;
+  let prefix;
+  try {
+    remote = git(['remote', 'get-url', 'origin']);
+    commit = git(['rev-parse', 'HEAD']);
+    // Path of the skill folder inside its repo: "" for a skill that is its
+    // own submodule, "<name>/" for a folder inside lullabot-skills.
+    prefix = git(['rev-parse', '--show-prefix']);
+  } catch {
+    return null;
+  }
+
+  const gh = parseGitHubRemote(remote);
+  if (!gh || !/^(?:[0-9a-f]{40}|[0-9a-f]{64})$/.test(commit)) return null;
+
+  const repo = `${gh.owner}/${gh.repo}`;
+  const subPath = prefix.replace(/\/$/, '');
+  return {
+    repo,
+    commit,
+    shortCommit: commit.slice(0, 7),
+    url: `https://github.com/${repo}/tree/${commit}${subPath ? `/${subPath}` : ''}`,
+  };
+}
+
+function readSkill(skillName, vendorDir = VENDOR_DIR, metaDir = META_DIR) {
   const skillDir = path.join(vendorDir, skillName);
   const skillMdPath = path.join(skillDir, 'SKILL.md');
-  const metaPath = path.join(skillDir, 'meta.yml');
   const rel = path.relative(path.dirname(vendorDir), skillDir);
 
   if (!fs.existsSync(skillMdPath)) {
     fail(`Missing SKILL.md in ${rel}/`);
   }
-  if (!fs.existsSync(metaPath)) {
-    fail(`Missing meta.yml in ${rel}/`);
+
+  // meta.yml inside the skill folder is authoritative; the sidecar is only a
+  // fallback for upstream repos that don't ship one.
+  const bundledMetaPath = path.join(skillDir, 'meta.yml');
+  const sidecarMetaPath = path.join(metaDir, skillName, 'meta.yml');
+  let metaPath;
+  let metaFrom;
+  if (fs.existsSync(bundledMetaPath)) {
+    metaPath = bundledMetaPath;
+    metaFrom = 'bundled';
+  } else if (fs.existsSync(sidecarMetaPath)) {
+    metaPath = sidecarMetaPath;
+    metaFrom = 'sidecar';
+  } else {
+    const sidecarRel = path.relative(path.dirname(vendorDir), sidecarMetaPath);
+    fail(
+      `Missing meta.yml for skill "${skillName}" — expected ${rel}/meta.yml ` +
+      `or a sidecar at ${sidecarRel}`
+    );
   }
+  const metaRel = path.relative(path.dirname(vendorDir), metaPath);
 
   const skillRaw = fs.readFileSync(skillMdPath, 'utf8');
   let skillFm;
@@ -156,7 +236,7 @@ function readSkill(skillName, vendorDir = VENDOR_DIR) {
   try {
     meta = yaml.load(fs.readFileSync(metaPath, 'utf8')) || {};
   } catch (err) {
-    fail(`Invalid YAML in ${rel}/meta.yml — ${err.reason || err.message}.`);
+    fail(`Invalid YAML in ${metaRel} — ${err.reason || err.message}.`);
   }
 
   // A skill may declare one discipline or a list of them. The skill bundle is
@@ -171,15 +251,15 @@ function readSkill(skillName, vendorDir = VENDOR_DIR) {
   if (!resolved) {
     const got = declared.length ? declared.map((d) => `"${d}"`).join(', ') : '(none)';
     fail(
-      `No supported discipline in ${rel}/meta.yml — declared ${got}. ` +
+      `No supported discipline in ${metaRel} — declared ${got}. ` +
       `At least one must be: ${[...VALID_DISCIPLINES].join(', ')}`
     );
   }
   // Collapse to the single resolved value for everything downstream
   // (frontmatter, output path, cleanup) which assumes a scalar discipline.
   meta.discipline = resolved;
-  if (!meta.title) fail(`Missing title in ${rel}/meta.yml`);
-  if (!meta.date) fail(`Missing date in ${rel}/meta.yml`);
+  if (!meta.title) fail(`Missing title in ${metaRel}`);
+  if (!meta.date) fail(`Missing date in ${metaRel}`);
   if (!skillFm.data.name) fail(`Missing 'name' in ${rel}/SKILL.md frontmatter (Claude Code requires it).`);
   if (!skillFm.data.description) fail(`Missing 'description' in ${rel}/SKILL.md frontmatter (Claude Code requires it).`);
 
@@ -192,6 +272,27 @@ function readSkill(skillName, vendorDir = VENDOR_DIR) {
     meta.changelog = gitMeta.changelog;
   }
 
+  // Where the skill's files come from, for the "Source" line on its page.
+  const source = gitSourceForSkill(skillName, vendorDir);
+
+  if (metaFrom === 'sidecar') {
+    const allowed = SIDECAR_ALLOWED_OWNERS.map((o) => o.toLowerCase());
+    if (!source) {
+      fail(
+        `Cannot determine the upstream GitHub repo for sidecar-backed skill ${rel}/ ` +
+        `(${metaRel}). Sidecar meta.yml is only accepted for skills checked out ` +
+        `from a GitHub repo owned by: ${SIDECAR_ALLOWED_OWNERS.join(', ')}.`
+      );
+    }
+    if (!allowed.includes(source.repo.split('/')[0].toLowerCase())) {
+      fail(
+        `Sidecar-backed skill ${rel}/ comes from ${source.repo}, but sidecar ` +
+        `meta.yml (${metaRel}) is only accepted for repos owned by: ` +
+        `${SIDECAR_ALLOWED_OWNERS.join(', ')}.`
+      );
+    }
+  }
+
   return {
     name: skillName,
     skillDir,
@@ -200,6 +301,8 @@ function readSkill(skillName, vendorDir = VENDOR_DIR) {
     skillBody: skillRaw,
     description: skillFm.data.description || '',
     meta,
+    metaFrom,
+    source,
   };
 }
 
@@ -216,6 +319,13 @@ function buildFrontmatter({ skill }) {
   if (skill.meta.lastUpdated) fm.lastUpdated = skill.meta.lastUpdated;
   if (skill.meta.changelog) fm.changelog = skill.meta.changelog;
   if (skill.meta.tags) fm.tags = skill.meta.tags;
+  if (skill.source) {
+    fm.skillSource = {
+      repo: skill.source.repo,
+      commit: skill.source.shortCommit,
+      url: skill.source.url,
+    };
+  }
 
   // gray-matter's stringify produces clean YAML
   return matter.stringify('', fm).replace(/\n$/, '');
@@ -319,4 +429,13 @@ if (require.main === module) {
   }
 }
 
-module.exports = { readSkill, buildPageContent, gitMetaForSkill, VALID_DISCIPLINES, GenerateSkillsError };
+module.exports = {
+  readSkill,
+  buildPageContent,
+  gitMetaForSkill,
+  gitSourceForSkill,
+  parseGitHubRemote,
+  VALID_DISCIPLINES,
+  SIDECAR_ALLOWED_OWNERS,
+  GenerateSkillsError,
+};
