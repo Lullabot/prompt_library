@@ -162,7 +162,7 @@
         
         
         
-        <div><dt>Updated</dt><dd><time datetime="2026-06-09">2026-06-09</time></dd></div>
+        <div><dt>Updated</dt><dd><time datetime="2026-12-09">2026-12-09</time></dd></div>
         
         
         <div><dt>Added</dt><dd><time datetime="2026-04-14">2026-04-14</time></dd></div>
@@ -205,8 +205,20 @@
 
       
       <details class="pl-mt-32">
-        <summary class="ds-label-caps">Changelog (1 entry)</summary>
+        <summary class="ds-label-caps">Changelog (3 entries)</summary>
         <ul class="pl-changelog">
+          
+          <li class="ds-body-sm">
+            
+            <time class="ds-muted pl-nowrap" datetime="2026-12-09">2026-12-09</time>
+            <span>Added a preview-first upload companion with quoted paths and no-clobber defaults</span>
+          </li>
+          
+          <li class="ds-body-sm">
+            
+            <time class="ds-muted pl-nowrap" datetime="2026-12-09">2026-12-09</time>
+            <span>Upload guidance names and checks the docroot again, and uploads list the file afterwards</span>
+          </li>
           
           <li class="ds-body-sm">
             
@@ -229,6 +241,10 @@
           
           <li><a href="/prompt_library/development/skills/tugboat-cli/references/cli_reference.md" class="ds-link pl-mono" download>references/cli_reference.md</a></li>
           
+          <li><a href="/prompt_library/development/skills/tugboat-cli/scripts/upload_file.py" class="ds-link pl-mono" download>scripts/upload_file.py</a></li>
+          
+          <li><a href="/prompt_library/development/skills/tugboat-cli/tests/test_upload_file.py" class="ds-link pl-mono" download>tests/test_upload_file.py</a></li>
+          
         </ul>
       </details>
       
@@ -241,6 +257,19 @@ description: This skill should be used when managing Tugboat preview environment
 ---
 
 # Tugboat CLI
+
+## Requirements
+
+The `tugboat` CLI, network access, and an API token scoped to the intended project/repository (configured with `~/.tugboat.yml` or `TUGBOAT_API_TOKEN`). A shell and local file access support configuration work. The optional upload companion needs Python 3.9+ locally and Bash plus `base64` in the destination service. It constructs an argv array; it does not require an agent-specific tool or MCP server.
+
+Resolve `SKILL_DIR` to the absolute directory containing the loaded `SKILL.md`, using the skill location supplied by the agent or locating this file. Set it explicitly (for example, `SKILL_DIR=&quot;/path/to/installed/tugboat-cli&quot;`); do not derive it from the project working directory. Run project-relative commands from the working project and use `&quot;$SKILL_DIR/...&quot;` for companions.
+
+## Safety and review
+
+Listing is read-only; preview lifecycle actions, config changes, access grants/revocations, key creation, remote shell commands, and uploads can change data or incur builds. A human reviews exact project/repository/service IDs, refs, command argv, affected data, downtime, and costs before each mutation. Use the narrowest token, avoid root/admin and force flags, and keep TLS verification enabled. Verify build lifecycle commands and dependency sources before create/rebuild/refresh. Logs/mail/screenshots may contain personal information or secrets; limit retrieval and use eligible tooling. Uploading into the docroot publishes the file at the preview URL, so use sanitized public content only and review destination/overwrite effects before execution. Human review of reports, screenshots, and audience precedes sharing preview URLs; no CLI token establishes tool approval.
+
+Outside a verified secure sandbox, a human must read and understand unreviewed shell commands and generated code before execution. Always review MCP data-changing operations if an MCP alternative is used. Use least privilege; tool installation requires Security Team review and verification of upstream identity. Personal information requires approved tooling integrated with its source system; confidential information requires specifically approved tools; non-public information requires tools that neither train on nor retain it. Never send sensitive non-public data to public AI models. Stop when eligibility is unknown. An AI check does not replace human self-review before sharing, publishing, or handing work to another reviewer.
+
 
 ## Overview
 
@@ -293,7 +322,7 @@ tugboat start &lt;preview-id&gt;
 tugboat stop &lt;preview-id&gt;
 tugboat suspend &lt;preview-id&gt;     # Save resources
 tugboat cancel &lt;preview-id&gt;      # Cancel active build
-tugboat delete &lt;preview-id&gt;      # Delete (add -f to skip confirmation)
+tugboat delete &lt;preview-id&gt;      # Delete exact reviewed preview; retain confirmation
 ```
 
 ### Base Previews (Speed Up Builds)
@@ -343,36 +372,29 @@ approaches fail silently:
 
 **The working pattern: pass `command=` a JSON array of argv** (`[&quot;bash&quot;,&quot;-c&quot;,&quot;&lt;script&gt;&quot;]`).
 A JSON array is honored verbatim, so the script string runs through a real shell with
-pipes/redirects intact. Carry the file content as base64 inside that script:
+pipes/redirects intact. The bundled companion builds that script, carrying the file content as base64.
+
+Find the default service (the one with the preview URL) and confirm the docroot with read-only commands first. The docroot is usually `$TUGBOAT_ROOT/web` for Drupal, and `$TUGBOAT_ROOT` is usually `/var/lib/tugboat`:
 
 ```bash
-# 1. Find the default service ID and the docroot.
-tugboat ls services preview=&lt;preview-id&gt;          # default service = the one with the preview URL
-# Docroot is typically $TUGBOAT_ROOT/web (Drupal). $TUGBOAT_ROOT is usually /var/lib/tugboat.
-# Confirm: tugboat shell &lt;service-id&gt; command=&quot;ls /var/lib/tugboat/web/index.php&quot;
-
-# 2. Build a JSON-array payload that base64-decodes the file into the docroot.
-python3 - &lt;&lt;'PY'
-import base64, json
-src  = &quot;report.html&quot;                               # local file to upload
-dest = &quot;/var/lib/tugboat/web/report.html&quot;          # path inside the preview docroot
-b64 = base64.b64encode(open(src, &quot;rb&quot;).read()).decode()
-script = f&quot;printf %s '{b64}' | base64 -d &gt; '{dest}' &amp;&amp; ls -l '{dest}'&quot;
-open(&quot;/tmp/tb-cmd.json&quot;, &quot;w&quot;).write(json.dumps([&quot;bash&quot;, &quot;-c&quot;, script]))
-print(&quot;b64 bytes:&quot;, len(b64))
-PY
-
-# 3. Hand the JSON array to tugboat shell via command substitution.
-tugboat shell &lt;service-id&gt; command=&quot;$(cat /tmp/tb-cmd.json)&quot;
-
-# 4. The file is now served at the preview URL root, e.g.
-#    https://pr&lt;NN&gt;-&lt;hash&gt;.tugboatqa.com/report.html
-rm -f /tmp/tb-cmd.json
+tugboat ls services preview=&lt;preview-id&gt;
+tugboat shell &lt;service-id&gt; command=&quot;ls /var/lib/tugboat/web/index.php&quot;
 ```
 
+Then use the bundled companion. With `--execute` it prints `ls -l` of the uploaded file:
+
+```bash
+# Preview only: does not contact Tugboat or write a command file.
+python3 &quot;$SKILL_DIR/scripts/upload_file.py&quot; report.html \
+  --service &lt;service-id&gt; --destination /var/lib/tugboat/web/report.html
+# After human review of file contents, target path, and URL exposure, repeat with --execute.
+```
+
+The companion constructs the JSON argv and quotes the destination for the remote Bash script. It defaults to preserving existing files; `--overwrite` is an explicit additional reviewed effect. File bytes are carried in the command arguments, so use sanitized public data only. Large files may exceed local/remote argv limits; stop on that error instead of silently splitting the upload. Read [scripts/upload_file.py](scripts/upload_file.py) when adapting it, and verify local payload behavior with `python3 -m unittest discover -s &quot;$SKILL_DIR/tests&quot;`.
+
 **Re-uploading:** preview files placed this way live outside git, so a `tugboat rebuild`
-(or a fresh build) wipes them — just re-run the steps above to restore the file. Use
-`printf %s` (not `echo`) so no trailing newline corrupts binary payloads.
+(or a fresh build) wipes them. Re-run the `upload_file.py` command above with `--execute`
+to restore the file.
 
 ### Listing and Filtering Resources
 

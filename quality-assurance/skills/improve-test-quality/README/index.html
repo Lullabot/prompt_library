@@ -1,5 +1,22 @@
 <h1>Improve Test Quality Skill</h1>
-<p>A Claude Code slash command skill that automates mutation testing analysis and test quality improvement.</p>
+<h2>Contents</h2>
+<ul>
+<li>What It Does</li>
+<li>Prerequisites</li>
+<li>Usage</li>
+<li>Workflow</li>
+<li>What Gets Improved</li>
+<li>Example Session</li>
+<li>Benefits</li>
+<li>Limitations</li>
+<li>Tips</li>
+<li>Troubleshooting</li>
+<li>Configuration</li>
+<li>Files Modified</li>
+<li>Future Enhancements</li>
+<li>See Also</li>
+</ul>
+<p>A skill that automates mutation testing analysis and test quality improvement.</p>
 <h2>What It Does</h2>
 <p>This skill helps you improve test quality by:</p>
 <ol>
@@ -14,7 +31,7 @@
 <ul>
 <li>Stryker mutation testing must be configured (<code>stryker.config.mjs</code>)</li>
 <li>The file you want to test must have existing tests</li>
-<li>JSON reporter must be enabled in Stryker config (already configured)</li>
+<li>JSON reporter must be enabled in the working project's Stryker config</li>
 </ul>
 <h2>Usage</h2>
 <h3>Basic Usage</h3>
@@ -31,7 +48,7 @@
 <h3>Auto Mode</h3>
 <pre><code class="language-bash">/improve-test-quality server/routes/projects.js --auto
 </code></pre>
-<p>Automatically implements improvements without asking for approval at each step.</p>
+<p>Lists the Stryker and test commands once for approval, then implements improvements without asking at each step.</p>
 <h3>Custom Target Score</h3>
 <pre><code class="language-bash">/improve-test-quality server/routes/projects.js --target 90
 </code></pre>
@@ -188,7 +205,7 @@ Run `npm test` to verify all tests still pass.
 <h3>&quot;Mutation testing failed&quot;</h3>
 <p>Ensure all tests pass first: <code>npm test</code></p>
 <h3>&quot;JSON report not found&quot;</h3>
-<p>The skill configuration should have already added the JSON reporter to <code>stryker.config.mjs</code>.</p>
+<p>Confirm the working project has a JSON reporter enabled in <code>stryker.config.mjs</code>; this skill does not configure it automatically.</p>
 <h2>Configuration</h2>
 <p>The skill uses these defaults (overridable with flags):</p>
 <ul>

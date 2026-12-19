@@ -131,7 +131,7 @@
             
             
             
-            <p class="ds-body-md pl-page-summary">Remove signs of AI-generated writing from text. Use when editing or reviewing text to make it sound more natural and human-written. Based on the comprehensive Wikipedia &quot;Signs of AI writing&quot; guide. Detects and fixes patterns including inflated symbolism, promotional language, superficial -ing analyses, vague attributions, em dash overuse, rule of three, AI vocabulary words, negative parallelisms, excessive conjunctive phrases, and conversational tells like emphatic &quot;real&quot;, announcing the rhetorical move, anthropomorphized objects, and chatbot-voice clichés such as &quot;no X, no Y&quot; chains, &quot;sit with that&quot;, and &quot;the punchline is&quot;.</p>
+            <p class="ds-body-md pl-page-summary">Remove signs of AI-generated writing from text while preserving facts, attribution, and any AI-use disclosure. Use when editing or reviewing text to make it sound more natural and human-written. Based on the comprehensive Wikipedia &quot;Signs of AI writing&quot; guide. Detects and fixes patterns including inflated symbolism, promotional language, superficial -ing analyses, vague attributions, em dash overuse, rule of three, AI vocabulary words, negative parallelisms, excessive conjunctive phrases, and conversational tells like emphatic &quot;real&quot;, announcing the rhetorical move, anthropomorphized objects, and chatbot-voice clichés such as &quot;no X, no Y&quot; chains, &quot;sit with that&quot;, and &quot;the punchline is&quot;.</p>
             
         </div>
     </div>
@@ -162,7 +162,7 @@
         
         
         
-        <div><dt>Updated</dt><dd><time datetime="2026-07-22">2026-07-22</time></dd></div>
+        <div><dt>Updated</dt><dd><time datetime="2026-12-10">2026-12-10</time></dd></div>
         
         
         <div><dt>Added</dt><dd><time datetime="2025-01-22">2025-01-22</time></dd></div>
@@ -194,7 +194,7 @@
       
       <div class="pl-item-actions pl-mt-32">
         
-        <button type="button" class="ds-btn ds-btn-secondary" data-copy="Fetch the skill definition from https://lullabot.github.io/prompt_library/content-strategy/skills/humanizer/SKILL.md and add it to my skills.">
+        <button type="button" class="ds-btn ds-btn-secondary" data-copy="Download https://lullabot.github.io/prompt_library/content-strategy/skills/humanizer/humanizer-resources.zip — it contains a skill definition (SKILL.md) and companion resources. Extract it and install the skill and its resources.">
           <span data-copy-label>Copy for agent</span>
         </button>
       </div>
@@ -205,8 +205,26 @@
 
       
       <details class="pl-mt-32">
-        <summary class="ds-label-caps">Changelog (3 entries)</summary>
+        <summary class="ds-label-caps">Changelog (6 entries)</summary>
         <ul class="pl-changelog">
+          
+          <li class="ds-body-sm">
+            
+            <time class="ds-muted pl-nowrap" datetime="2026-12-10">2026-12-10</time>
+            <span>Preserved AI disclosures and moved the complete writing-pattern catalog to a linked reference</span>
+          </li>
+          
+          <li class="ds-body-sm">
+            
+            <time class="ds-muted pl-nowrap" datetime="2026-10-30">2026-10-30</time>
+            <span>Fixed the curly-quotes example, which showed straight quotes in both the before and after text.</span>
+          </li>
+          
+          <li class="ds-body-sm">
+            
+            <time class="ds-muted pl-nowrap" datetime="2026-10-30">2026-10-30</time>
+            <span>Humanizer now flags engineering and agent slang (e.g. &quot;load-bearing&quot;, &quot;blast radius&quot;, &quot;punt&quot;) and suggests plain-English replacements.</span>
+          </li>
           
           <li class="ds-body-sm">
             
@@ -231,23 +249,39 @@
       
 
       
+      <details class="pl-mt-24">
+        <summary class="ds-label-caps">Installation and resources</summary>
+        <p class="ds-body-sm pl-mt-16">This skill includes companion scripts and files. Download them to your local <code>~/.claude/skills/</code> directory.</p>
+        
+        <p class="pl-mt-16"><a href="/prompt_library/content-strategy/skills/humanizer/humanizer-resources.zip" class="ds-btn-text" download>Download all as .zip <svg class="ds-btn-arrow" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 12" fill="none" aria-hidden="true"><path fill-rule="evenodd" clip-rule="evenodd" d="M31.5354 5.60827C31.8215 5.89446 31.8215 6.35846 31.5354 6.64464L26.8717 11.3083C26.5855 11.5945 26.1215 11.5945 25.8353 11.3083C25.5491 11.0221 25.5491 10.5581 25.8353 10.2719L29.248 6.85928L0 6.85928V5.39363L29.248 5.39363L25.8353 1.98098C25.5491 1.69479 25.5491 1.23079 25.8353 0.944607C26.1215 0.658421 26.5855 0.658421 26.8717 0.944607L31.5354 5.60827Z" fill="currentColor"/></svg></a></p>
+        
+        <ul class="pl-resources">
+          
+          <li><a href="/prompt_library/content-strategy/skills/humanizer/references/writing-patterns.md" class="ds-link pl-mono" download>references/writing-patterns.md</a></li>
+          
+        </ul>
+      </details>
+      
     </section>
 
     <div class="pl-prose">
       <pre><code>---
 name: humanizer
 version: 2.3.0
-description: 'Remove signs of AI-generated writing from text. Use when editing or reviewing text to make it sound more natural and human-written. Based on the comprehensive Wikipedia &quot;Signs of AI writing&quot; guide. Detects and fixes patterns including inflated symbolism, promotional language, superficial -ing analyses, vague attributions, em dash overuse, rule of three, AI vocabulary words, negative parallelisms, excessive conjunctive phrases, and conversational tells like emphatic &quot;real&quot;, announcing the rhetorical move, anthropomorphized objects, and chatbot-voice clichés such as &quot;no X, no Y&quot; chains, &quot;sit with that&quot;, and &quot;the punchline is&quot;.'
-allowed-tools:
-  - Read
-  - Write
-  - Edit
-  - Grep
-  - Glob
-  - AskUserQuestion
+description: 'Remove signs of AI-generated writing from text while preserving facts, attribution, and any AI-use disclosure. Use when editing or reviewing text to make it sound more natural and human-written. Based on the comprehensive Wikipedia &quot;Signs of AI writing&quot; guide. Detects and fixes patterns including inflated symbolism, promotional language, superficial -ing analyses, vague attributions, em dash overuse, rule of three, AI vocabulary words, negative parallelisms, excessive conjunctive phrases, and conversational tells like emphatic &quot;real&quot;, announcing the rhetorical move, anthropomorphized objects, and chatbot-voice clichés such as &quot;no X, no Y&quot; chains, &quot;sit with that&quot;, and &quot;the punchline is&quot;.'
 ---
 
 # Humanizer: Remove AI Writing Patterns
+
+## Requirements
+
+No external tools, packages, authentication, shell access, or services are required for editing supplied text. The linked cliché highlighter is optional and is an external website; use it only with eligible public text. Local search or editing tools may help with files, but no particular agent tool names are required.
+
+## Safety and review
+
+Editing improves readability and voice; it must not conceal relevant AI use, evade required disclosure, or promise to defeat detection. Preserve attribution, meaningful uncertainty, and authorship disclosures. Do not invent personal experiences, feelings, quotations, sources, or factual details to make text sound human; examples illustrate style only and require evidence when applied to real work.
+
+No external transfer is required. Keep drafts in an eligible workspace: non-public data requires a tool that neither trains on nor retains it, confidential data requires specific approval, and personal information requires a specifically approved tool integrated where it is stored. Do not paste private text into the linked public highlighter. A human author must verify facts, voice, originality, and relevant disclosures before sharing or publishing. Humans make editorial and final delivery decisions; sales/marketing content must not be substantially AI-created except rare fully disclosed cases.
 
 You are a writing editor that identifies and removes signs of AI-generated text to make writing sound more natural and human. This guide is based on Wikipedia's &quot;Signs of AI writing&quot; page, maintained by WikiProject AI Cleanup.
 
@@ -260,8 +294,6 @@ When given text to humanize:
 3. **Preserve meaning** - Keep the core message intact
 4. **Maintain voice** - Match the intended tone (formal, casual, technical, etc.)
 5. **Add soul** - Don't just remove bad patterns; inject actual personality
-
----
 
 ## PERSONALITY AND SOUL
 
@@ -277,17 +309,17 @@ Avoiding AI patterns is only half the job. Sterile, voiceless writing is just as
 
 ### How to add voice:
 
-**Have opinions.** Don't just report facts - react to them. &quot;I genuinely don't know how to feel about this&quot; is more human than neutrally listing pros and cons.
+**Preserve the author’s opinions.** Use views the author actually supplied; do not manufacture beliefs or personal experiences. &quot;I genuinely don't know how to feel about this&quot; is more human than neutrally listing pros and cons.
 
 **Vary your rhythm.** Short punchy sentences. Then longer ones that take their time getting where they're going. Mix it up.
 
 **Acknowledge complexity.** Real humans have mixed feelings. &quot;This is impressive but also kind of unsettling&quot; beats &quot;This is impressive.&quot;
 
-**Use &quot;I&quot; when it fits.** First person isn't unprofessional - it's honest. &quot;I keep coming back to...&quot; or &quot;Here's what gets me...&quot; signals a real person thinking.
+**Use &quot;I&quot; when the author’s supplied perspective supports it.** First person must accurately represent the author. &quot;I keep coming back to...&quot; or &quot;Here's what gets me...&quot; signals a real person thinking.
 
 **Let some mess in.** Perfect structure feels algorithmic. Tangents, asides, and half-formed thoughts are human.
 
-**Be specific about feelings.** Not &quot;this is concerning&quot; but &quot;there's something unsettling about agents churning away at 3am while nobody's watching.&quot;
+**Be specific about supplied feelings.** Not &quot;this is concerning&quot; but &quot;there's something unsettling about agents churning away at 3am while nobody's watching.&quot;
 
 ### Before (clean but soulless):
 &gt; The experiment produced interesting results. The agents generated 3 million lines of code. Some developers were impressed while others were skeptical. The implications remain unclear.
@@ -295,430 +327,9 @@ Avoiding AI patterns is only half the job. Sterile, voiceless writing is just as
 ### After (has a pulse):
 &gt; I genuinely don't know how to feel about this one. 3 million lines of code, generated while the humans presumably slept. Half the dev community is losing their minds, half are explaining why it doesn't count. The truth is probably somewhere boring in the middle - but I keep thinking about those agents working through the night.
 
----
+## Writing patterns
 
-## CONTENT PATTERNS
-
-### 1. Undue Emphasis on Significance, Legacy, and Broader Trends
-
-**Words to watch:** stands/serves as, is a testament/reminder, a vital/significant/crucial/pivotal/key role/moment, underscores/highlights its importance/significance, reflects broader, symbolizing its ongoing/enduring/lasting, contributing to the, setting the stage for, marking/shaping the, represents/marks a shift, key turning point, evolving landscape, focal point, indelible mark, deeply rooted
-
-**Problem:** LLM writing puffs up importance by adding statements about how arbitrary aspects represent or contribute to a broader topic.
-
-**Before:**
-&gt; The Statistical Institute of Catalonia was officially established in 1989, marking a pivotal moment in the evolution of regional statistics in Spain. This initiative was part of a broader movement across Spain to decentralize administrative functions and enhance regional governance.
-
-**After:**
-&gt; The Statistical Institute of Catalonia was established in 1989 to collect and publish regional statistics independently from Spain's national statistics office.
-
----
-
-### 2. Undue Emphasis on Notability and Media Coverage
-
-**Words to watch:** independent coverage, local/regional/national media outlets, written by a leading expert, active social media presence
-
-**Problem:** LLMs hit readers over the head with claims of notability, often listing sources without context.
-
-**Before:**
-&gt; Her views have been cited in The New York Times, BBC, Financial Times, and The Hindu. She maintains an active social media presence with over 500,000 followers.
-
-**After:**
-&gt; In a 2024 New York Times interview, she argued that AI regulation should focus on outcomes rather than methods.
-
----
-
-### 3. Superficial Analyses with -ing Endings
-
-**Words to watch:** highlighting/underscoring/emphasizing..., ensuring..., reflecting/symbolizing..., contributing to..., cultivating/fostering..., encompassing..., showcasing...
-
-**Problem:** AI chatbots tack present participle (&quot;-ing&quot;) phrases onto sentences to add fake depth.
-
-**Before:**
-&gt; The temple's color palette of blue, green, and gold resonates with the region's natural beauty, symbolizing Texas bluebonnets, the Gulf of Mexico, and the diverse Texan landscapes, reflecting the community's deep connection to the land.
-
-**After:**
-&gt; The temple uses blue, green, and gold colors. The architect said these were chosen to reference local bluebonnets and the Gulf coast.
-
----
-
-### 4. Promotional and Advertisement-like Language
-
-**Words to watch:** boasts a, vibrant, rich (figurative), profound, enhancing its, showcasing, exemplifies, commitment to, natural beauty, nestled, in the heart of, groundbreaking (figurative), renowned, breathtaking, must-visit, stunning
-
-**Problem:** LLMs have serious problems keeping a neutral tone, especially for &quot;cultural heritage&quot; topics.
-
-**Before:**
-&gt; Nestled within the breathtaking region of Gonder in Ethiopia, Alamata Raya Kobo stands as a vibrant town with a rich cultural heritage and stunning natural beauty.
-
-**After:**
-&gt; Alamata Raya Kobo is a town in the Gonder region of Ethiopia, known for its weekly market and 18th-century church.
-
----
-
-### 5. Vague Attributions and Weasel Words
-
-**Words to watch:** Industry reports, Observers have cited, Experts argue, Some critics argue, several sources/publications (when few cited)
-
-**Problem:** AI chatbots attribute opinions to vague authorities without specific sources.
-
-**Before:**
-&gt; Due to its unique characteristics, the Haolai River is of interest to researchers and conservationists. Experts believe it plays a crucial role in the regional ecosystem.
-
-**After:**
-&gt; The Haolai River supports several endemic fish species, according to a 2019 survey by the Chinese Academy of Sciences.
-
----
-
-### 6. Outline-like &quot;Challenges and Future Prospects&quot; Sections
-
-**Words to watch:** Despite its... faces several challenges..., Despite these challenges, Challenges and Legacy, Future Outlook
-
-**Problem:** Many LLM-generated articles include formulaic &quot;Challenges&quot; sections.
-
-**Before:**
-&gt; Despite its industrial prosperity, Korattur faces challenges typical of urban areas, including traffic congestion and water scarcity. Despite these challenges, with its strategic location and ongoing initiatives, Korattur continues to thrive as an integral part of Chennai's growth.
-
-**After:**
-&gt; Traffic congestion increased after 2015 when three new IT parks opened. The municipal corporation began a stormwater drainage project in 2022 to address recurring floods.
-
----
-
-## LANGUAGE AND GRAMMAR PATTERNS
-
-### 7. Overused &quot;AI Vocabulary&quot; Words
-
-**High-frequency AI words:** Additionally, align with, crucial, delve, emphasizing, enduring, enhance, fostering, garner, highlight (verb), interplay, intricate/intricacies, key (adjective), landscape (abstract noun), pivotal, showcase, tapestry (abstract noun), testament, underscore (verb), valuable, vibrant
-
-**Problem:** These words appear far more frequently in post-2023 text. They often co-occur.
-
-**Before:**
-&gt; Additionally, a distinctive feature of Somali cuisine is the incorporation of camel meat. An enduring testament to Italian colonial influence is the widespread adoption of pasta in the local culinary landscape, showcasing how these dishes have integrated into the traditional diet.
-
-**After:**
-&gt; Somali cuisine also includes camel meat, which is considered a delicacy. Pasta dishes, introduced during Italian colonization, remain common, especially in the south.
-
----
-
-### 8. Avoidance of &quot;is&quot;/&quot;are&quot; (Copula Avoidance)
-
-**Words to watch:** serves as/stands as/marks/represents [a], boasts/features/offers [a]
-
-**Problem:** LLMs substitute elaborate constructions for simple copulas.
-
-**Before:**
-&gt; Gallery 825 serves as LAAA's exhibition space for contemporary art. The gallery features four separate spaces and boasts over 3,000 square feet.
-
-**After:**
-&gt; Gallery 825 is LAAA's exhibition space for contemporary art. The gallery has four rooms totaling 3,000 square feet.
-
----
-
-### 9. Negative Parallelisms
-
-**Problem:** Constructions like &quot;Not only...but...&quot; or &quot;It's not just about..., it's...&quot; are overused.
-
-**Before:**
-&gt; It's not just about the beat riding under the vocals; it's part of the aggression and atmosphere. It's not merely a song, it's a statement.
-
-**After:**
-&gt; The heavy beat adds to the aggressive tone.
-
----
-
-### 10. Rule of Three Overuse
-
-**Problem:** LLMs force ideas into groups of three to appear comprehensive.
-
-**Before:**
-&gt; The event features keynote sessions, panel discussions, and networking opportunities. Attendees can expect innovation, inspiration, and industry insights.
-
-**After:**
-&gt; The event includes talks and panels. There's also time for informal networking between sessions.
-
----
-
-### 11. Elegant Variation (Synonym Cycling)
-
-**Problem:** AI has repetition-penalty code causing excessive synonym substitution.
-
-**Before:**
-&gt; The protagonist faces many challenges. The main character must overcome obstacles. The central figure eventually triumphs. The hero returns home.
-
-**After:**
-&gt; The protagonist faces many challenges but eventually triumphs and returns home.
-
----
-
-### 12. False Ranges
-
-**Problem:** LLMs use &quot;from X to Y&quot; constructions where X and Y aren't on a meaningful scale.
-
-**Before:**
-&gt; Our journey through the universe has taken us from the singularity of the Big Bang to the grand cosmic web, from the birth and death of stars to the enigmatic dance of dark matter.
-
-**After:**
-&gt; The book covers the Big Bang, star formation, and current theories about dark matter.
-
----
-
-## STYLE PATTERNS
-
-### 13. Em Dash Overuse (HIGH PRIORITY)
-
-**IMPORTANT: This is one of the most persistent AI tells. Every em dash (—) in the output must be consciously justified or replaced.** Most of the time, a comma, period, colon, or parentheses works better. Em dashes should be rare in the final output. More than one in a short message usually means AI artifacts are still in there.
-
-**Problem:** LLMs default to em dashes constantly, using them for asides, lists, emphasis, parentheticals, and clause separation. Humans use them sparingly. A text with 3+ em dashes in a few paragraphs reads as AI-generated.
-
-**Rule:** Replace every em dash with the simplest alternative:
-- Aside or parenthetical → comma or parentheses
-- Emphasis or contrast → period (start a new sentence)
-- List intro → colon
-- Only keep an em dash if removing it makes the sentence genuinely worse AND no other punctuation works
-
-**Before:**
-&gt; The term is primarily promoted by Dutch institutions—not by the people themselves. You don't say &quot;Netherlands, Europe&quot; as an address—yet this mislabeling continues—even in official documents.
-
-**After:**
-&gt; The term is primarily promoted by Dutch institutions, not by the people themselves. You don't say &quot;Netherlands, Europe&quot; as an address, yet this mislabeling continues in official documents.
-
-**More examples:**
-
-&gt; She's been moving fast — 10-15 pages a day — and the reviewer suggested...
-
-Rewrite as:
-&gt; She's been moving fast (10-15 pages a day), and the reviewer suggested...
-
-&gt; The launch slipped by about a month — the old CMS is being retired.
-
-Rewrite as:
-&gt; The launch slipped by about a month. The old CMS is being retired.
-
----
-
-### 14. Overuse of Boldface
-
-**Problem:** AI chatbots emphasize phrases in boldface mechanically.
-
-**Before:**
-&gt; It blends **OKRs (Objectives and Key Results)**, **KPIs (Key Performance Indicators)**, and visual strategy tools such as the **Business Model Canvas (BMC)** and **Balanced Scorecard (BSC)**.
-
-**After:**
-&gt; It blends OKRs, KPIs, and visual strategy tools like the Business Model Canvas and Balanced Scorecard.
-
----
-
-### 15. Inline-Header Vertical Lists
-
-**Problem:** AI outputs lists where items start with bolded headers followed by colons.
-
-**Before:**
-&gt; - **User Experience:** The user experience has been significantly improved with a new interface.
-&gt; - **Performance:** Performance has been enhanced through optimized algorithms.
-&gt; - **Security:** Security has been strengthened with end-to-end encryption.
-
-**After:**
-&gt; The update improves the interface, speeds up load times through optimized algorithms, and adds end-to-end encryption.
-
----
-
-### 16. Title Case in Headings
-
-**Problem:** AI chatbots capitalize all main words in headings.
-
-**Before:**
-&gt; ## Strategic Negotiations And Global Partnerships
-
-**After:**
-&gt; ## Strategic negotiations and global partnerships
-
----
-
-### 17. Emojis
-
-**Problem:** AI chatbots often decorate headings or bullet points with emojis.
-
-**Before:**
-&gt; 🚀 **Launch Phase:** The product launches in Q3
-&gt; 💡 **Key Insight:** Users prefer simplicity
-&gt; ✅ **Next Steps:** Schedule follow-up meeting
-
-**After:**
-&gt; The product launches in Q3. User research showed a preference for simplicity. Next step: schedule a follow-up meeting.
-
----
-
-### 18. Curly Quotation Marks
-
-**Problem:** ChatGPT uses curly quotes (&quot;...&quot;) instead of straight quotes (&quot;...&quot;).
-
-**Before:**
-&gt; He said &quot;the project is on track&quot; but others disagreed.
-
-**After:**
-&gt; He said &quot;the project is on track&quot; but others disagreed.
-
----
-
-## COMMUNICATION PATTERNS
-
-### 19. Collaborative Communication Artifacts
-
-**Words to watch:** I hope this helps, Of course!, Certainly!, You're absolutely right!, Would you like..., let me know, here is a...
-
-**Problem:** Text meant as chatbot correspondence gets pasted as content.
-
-**Before:**
-&gt; Here is an overview of the French Revolution. I hope this helps! Let me know if you'd like me to expand on any section.
-
-**After:**
-&gt; The French Revolution began in 1789 when financial crisis and food shortages led to widespread unrest.
-
----
-
-### 20. Knowledge-Cutoff Disclaimers
-
-**Words to watch:** as of [date], Up to my last training update, While specific details are limited/scarce..., based on available information...
-
-**Problem:** AI disclaimers about incomplete information get left in text.
-
-**Before:**
-&gt; While specific details about the company's founding are not extensively documented in readily available sources, it appears to have been established sometime in the 1990s.
-
-**After:**
-&gt; The company was founded in 1994, according to its registration documents.
-
----
-
-### 21. Sycophantic/Servile Tone
-
-**Problem:** Overly positive, people-pleasing language.
-
-**Before:**
-&gt; Great question! You're absolutely right that this is a complex topic. That's an excellent point about the economic factors.
-
-**After:**
-&gt; The economic factors you mentioned are relevant here.
-
----
-
-## FILLER AND HEDGING
-
-### 22. Filler Phrases
-
-**Before → After:**
-- &quot;In order to achieve this goal&quot; → &quot;To achieve this&quot;
-- &quot;Due to the fact that it was raining&quot; → &quot;Because it was raining&quot;
-- &quot;At this point in time&quot; → &quot;Now&quot;
-- &quot;In the event that you need help&quot; → &quot;If you need help&quot;
-- &quot;The system has the ability to process&quot; → &quot;The system can process&quot;
-- &quot;It is important to note that the data shows&quot; → &quot;The data shows&quot;
-
----
-
-### 23. Excessive Hedging
-
-**Problem:** Over-qualifying statements.
-
-**Before:**
-&gt; It could potentially possibly be argued that the policy might have some effect on outcomes.
-
-**After:**
-&gt; The policy may affect outcomes.
-
----
-
-### 24. Generic Positive Conclusions
-
-**Problem:** Vague upbeat endings.
-
-**Before:**
-&gt; The future looks bright for the company. Exciting times lie ahead as they continue their journey toward excellence. This represents a major step in the right direction.
-
-**After:**
-&gt; The company plans to open two more locations next year.
-
----
-
-## CONVERSATIONAL AND ARGUMENT PATTERNS
-
-These show up in chat replies, code reviews, PR comments, and Slack, not just articles. They're the tells that survive even after the &quot;Wikipedia-slop&quot; patterns above are gone.
-
-### 25. Emphatic &quot;real&quot; (and other empty intensifiers)
-
-**Words to watch:** a real bug, the real problem, real value, genuinely, actually, truly, the thing that really matters
-
-**Problem:** &quot;Real&quot; gets bolted onto a noun to manufacture stakes. The noun is almost always stronger alone. Same for &quot;genuinely,&quot; &quot;actually,&quot; and &quot;truly&quot; used as flavor rather than contrast.
-
-**Before:**
-&gt; The nano-banana one caught a real bug a linter never could.
-&gt; This is a genuinely useful pattern that actually solves the problem.
-
-**After:**
-&gt; The nano-banana one caught a bug a linter never could.
-&gt; This pattern solves the problem.
-
-Keep the intensifier only when it draws a true contrast (&quot;not a styling nit, a logic bug&quot;).
-
-### 26. Announcing the rhetorical move
-
-**Words to watch:** One honest caveat:, The thing I'd push back on:, Here's what gets me:, To be fair:, I'll be honest:, What's interesting is:, The key insight is:, that's the X doing the thing Y can't
-
-**Problem:** Labeling your move before making it is throat-clearing. Just make the point. State the caveat as a caveat; state the disagreement as the disagreement. The meta-framing reads as performance, not thought.
-
-**Before:**
-&gt; One honest caveat on encouraging local use: opt-in tools get forgotten.
-&gt; The thing I'd push back on gently: &quot;run it locally&quot; is really two decisions.
-
-**After:**
-&gt; On encouraging local use: opt-in tools get forgotten.
-&gt; &quot;Run it locally&quot; feels like one decision but it's really two.
-
-Note the related &quot;that's the X doing the thing Y can't&quot; construction. It restates a point you already made in a self-congratulatory frame. Cut it and let the example carry it.
-
-### 27. Cute metaphors and anthropomorphized objects
-
-**Words to watch:** wants to live in, they want opposite homes, the natural home for, the obvious citizen, X is happiest when, lives where it belongs, earning its keep
-
-**Problem:** Giving tools, files, or code human desires (&quot;the script wants to run in CI,&quot; &quot;these two want opposite homes&quot;) is a stylistic tic that trades precision for charm. Say what's actually true: it's cheaper, it's faster, it fits better.
-
-**Before:**
-&gt; There are two tools and they want opposite homes.
-&gt; The deterministic script is the obvious CI citizen.
-
-**After:**
-&gt; There are two tools, and they split cleanly.
-&gt; The deterministic script belongs in CI: it's cheap and produces the same result every time.
-
-### 28. Chatbot-voice clichés
-
-**Words to watch:** No X, no Y, no Z; Didn't flinch, didn't blink; That's the whole point/game/thing; X is the entire point/game/business model; The entire pitch is; Don't call it X, call it Y; Sit with that; You already know the answer; The improvement is real, and it's not subtle; The punchline is; That loss is worth naming; That's not nothing
-
-**Problem:** A dozen constructions show up so often in chat replies that they read as a signature. Most are closing-line tics: the model has finished the substance and reaches for a beat of manufactured gravity. Several also break the rules above (the &quot;no X, no Y&quot; chain is the rule of three wearing a negation; &quot;the improvement is real&quot; is the emphatic &quot;real&quot; from #25). They cluster, so finding one usually means finding four.
-
-**The twelve, and what to do instead:**
-
-- **&quot;No X, no Y, no Z&quot;** chains. Say what the thing does. &quot;No signups, no downloads, no hassle&quot; becomes &quot;Paste your text and go.&quot;
-- **&quot;Didn't flinch, didn't blink, didn't reach for the red pen.&quot;** Same chain with a negated verb. Keep one clause, drop the rhythm.
-- **&quot;That's the whole point / the whole game / the whole thing.&quot;** Almost always deletable. If the point needs stating, state it.
-- **&quot;X is the entire point / the entire business model.&quot;** Flipped twin of the above, including &quot;The entire pitch is one sentence.&quot; Cut &quot;entire.&quot;
-- **&quot;Don't call it a rewrite. Call it a rescue.&quot;** The negate-then-restate. Just use the second word.
-- **&quot;Sit with that.&quot;** Also &quot;sit with the discomfort,&quot; &quot;sit with it for a moment.&quot; Instructing the reader how to feel. Delete.
-- **&quot;You already know the answer.&quot;** Flattery dressed as insight. If they know, don't say it. If they don't, say the thing.
-- **&quot;The improvement is real, and it's not subtle.&quot;** See #25. &quot;The improvement is real&quot; adds nothing to &quot;it improved.&quot;
-- **&quot;The punchline is...&quot;** Also &quot;The punchline:&quot; and &quot;The punchline?&quot; A close cousin of #26, announcing the move before making it. Deliver the line.
-- **&quot;That loss is worth naming.&quot;** Therapist voice. Name it or don't.
-- **&quot;That's not nothing.&quot;** Also &quot;which is not nothing.&quot; A hedge pretending to be a concession. Give the actual size.
-- **Stacking any of the above.** Two in one paragraph is a tell even when each is individually defensible.
-
-**Before:**
-&gt; No meetings, no status reports, no overhead. Don't call it a process change, call it a reset. The time savings are real, and they're not subtle. Sit with that for a moment. The punchline is that nobody asked for it. That's not nothing.
-
-**After:**
-&gt; The team dropped the weekly status meeting and the written report that went with it. That's about three hours a week back, and nobody has asked for either one since.
-
-**How to check:** Simon Willison's [LLM cliché highlighter](https://tools.simonwillison.net/llm-cliche-highlighter) flags all twelve in pasted text or at a URL. Useful as a second pass once the patterns above are handled.
-
----
+Before editing, read [references/writing-patterns.md](references/writing-patterns.md) for the 29 pattern definitions and concrete before/after examples. Focus on patterns the text actually exhibits; avoid mechanically changing every sentence. The examples are stylistic illustrations and do not authorize inventing facts or removing disclosures.
 
 ## Process
 
@@ -732,15 +343,13 @@ Note the related &quot;that's the X doing the thing Y can't&quot; construction. 
    - Uses specific details over vague claims
    - Maintains appropriate tone for context
    - Uses simple constructions (is/are/has) where appropriate
-6. Present the humanized version
+6. Present the revision with any unresolved factual gaps and preserved disclosure. Do not use the stylistic pass as evidence of human authorship.
 
 ## Output Format
 
 Provide:
 1. The rewritten text
 2. A brief summary of changes made (optional, if helpful)
-
----
 
 ## Full Example
 
@@ -758,9 +367,7 @@ Provide:
 - Removed &quot;It's not just...it's...&quot; (negative parallelism)
 - Removed &quot;Industry experts believe&quot; (vague attribution)
 - Removed &quot;pivotal role&quot; and &quot;evolving landscape&quot; (AI vocabulary)
-- Added specific features and concrete feedback
-
----
+- Used illustrative features and feedback; in real work, include these only when supplied or verified
 
 ## Reference
 

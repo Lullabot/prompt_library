@@ -1,14 +1,21 @@
 <h1>Mutation Testing Analysis Utilities</h1>
+<h2>Contents</h2>
+<ul>
+<li>analyze-mutations.js</li>
+<li>Benefits</li>
+<li>Examples in the Wild</li>
+</ul>
 <p>Helper scripts for analyzing Stryker mutation testing reports.</p>
 <h2>analyze-mutations.js</h2>
 <p>Efficiently extracts and analyzes data from large mutation JSON reports.</p>
 <h3>Usage</h3>
-<pre><code class="language-bash">node analyze-mutations.js &lt;command&gt; &lt;file&gt; [options]
+<p>Resolve <code>SKILL_DIR</code> to the loaded <code>improve-test-quality</code> directory as described in SKILL.md, and run from the working project so report paths resolve correctly.</p>
+<pre><code class="language-bash">node &quot;$SKILL_DIR/utils/analyze-mutations.js&quot; &lt;command&gt; &lt;file&gt; [options]
 </code></pre>
 <h3>Commands</h3>
 <h4><code>summary &lt;file&gt;</code></h4>
 <p>Get overall mutation metrics for a file.</p>
-<pre><code class="language-bash">node analyze-mutations.js summary server/services/googleSheetsApi.js
+<pre><code class="language-bash">node &quot;$SKILL_DIR/utils/analyze-mutations.js&quot; summary server/services/googleSheetsApi.js
 </code></pre>
 <p>Output:</p>
 <pre><code class="language-json">{
@@ -22,7 +29,7 @@
 </code></pre>
 <h4><code>survived &lt;file&gt;</code></h4>
 <p>List all survived mutants with line numbers.</p>
-<pre><code class="language-bash">node analyze-mutations.js survived server/routes/projects.js
+<pre><code class="language-bash">node &quot;$SKILL_DIR/utils/analyze-mutations.js&quot; survived server/routes/projects.js
 </code></pre>
 <p>Output:</p>
 <pre><code class="language-json">[
@@ -38,7 +45,7 @@
 </code></pre>
 <h4><code>by-type &lt;file&gt;</code></h4>
 <p>Group survived mutants by mutator type.</p>
-<pre><code class="language-bash">node analyze-mutations.js by-type server/utils/dateUtils.js
+<pre><code class="language-bash">node &quot;$SKILL_DIR/utils/analyze-mutations.js&quot; by-type server/utils/dateUtils.js
 </code></pre>
 <p>Output:</p>
 <pre><code class="language-json">{
@@ -53,7 +60,7 @@
 </code></pre>
 <h4><code>by-line &lt;file&gt; &lt;line&gt;</code></h4>
 <p>Get all mutants at a specific line number.</p>
-<pre><code class="language-bash">node analyze-mutations.js by-line server/services/cacheService.js 45
+<pre><code class="language-bash">node &quot;$SKILL_DIR/utils/analyze-mutations.js&quot; by-line server/services/cacheService.js 45
 </code></pre>
 <p>Output:</p>
 <pre><code class="language-json">[
@@ -69,7 +76,7 @@
 </code></pre>
 <h4><code>high-priority &lt;file&gt;</code></h4>
 <p>Categorize survived mutants by priority (high/medium/low).</p>
-<pre><code class="language-bash">node analyze-mutations.js high-priority server/services/googleSheetsApi.js
+<pre><code class="language-bash">node &quot;$SKILL_DIR/utils/analyze-mutations.js&quot; high-priority server/services/googleSheetsApi.js
 </code></pre>
 <p>Output:</p>
 <pre><code class="language-json">{
@@ -109,7 +116,7 @@
 <ul>
 <li><code>MUTATION_REPORT</code>: Custom path to mutation.json (default: <code>reports/mutation/mutation.json</code>)</li>
 </ul>
-<pre><code class="language-bash">MUTATION_REPORT=custom/path/report.json node analyze-mutations.js summary myfile.js
+<pre><code class="language-bash">MUTATION_REPORT=custom/path/report.json node &quot;$SKILL_DIR/utils/analyze-mutations.js&quot; summary myfile.js
 </code></pre>
 <h3>Using as a Module</h3>
 <pre><code class="language-javascript">import { getSummary, groupByType, loadReport, findFileData } from './analyze-mutations.js';
@@ -124,7 +131,7 @@ const grouped = groupByType(data);
 <li><strong>Fast</strong>: Loads entire report once, filters efficiently</li>
 <li><strong>Clean output</strong>: JSON format for easy parsing</li>
 <li><strong>Reusable</strong>: Use standalone or import as module</li>
-<li><strong>Handles large files</strong>: Processes 640KB+ reports that exceed Read tool limits</li>
+<li><strong>Handles large files</strong>: Processes 640KB+ reports that exceed file-reading facility limits</li>
 <li><strong>Flexible matching</strong>: Finds files by partial path match</li>
 </ul>
 <h2>Examples in the Wild</h2>

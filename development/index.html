@@ -399,7 +399,7 @@
         <section>
             <div class="pl-section-head pl-mb-24">
                 <h2 class="ds-section-title">Skills</h2>
-                <span class="ds-count">14 skills</span>
+                <span class="ds-count">16 skills</span>
             </div>
             
 <div class="pl-scroll-x">
@@ -419,6 +419,11 @@
         <th scope="row">
           <a href="/prompt_library/development/skills/cloudflare-tunnel/">Cloudflare Tunnel</a>
           
+          <div class="pl-row pl-row-tight pl-mt-8">
+            <span class="ds-tag">Updated</span>
+            
+          </div>
+          
         </th>
         <td><p class="pl-clamp">This skill should be used when users need to expose a local development web service to the internet via Cloudflare Tunnel. Use when users say &#39;expose my local server&#39;, &#39;share my dev server&#39;, &#39;create a tunnel&#39;, &#39;cloudflare tunnel&#39;, &#39;public URL for localhost&#39;, &#39;trycloudflare&#39;, or need to share a locally running service with others for testing or preview.</p></td>
         
@@ -431,6 +436,11 @@
         <th scope="row">
           <a href="/prompt_library/development/skills/resolve-composer-conflicts/">Resolve Composer Conflicts</a>
           
+          <div class="pl-row pl-row-tight pl-mt-8">
+            <span class="ds-tag">Updated</span>
+            
+          </div>
+          
         </th>
         <td><p class="pl-clamp">Resolve composer.lock merge conflicts when merging main into the current branch.</p></td>
         
@@ -442,6 +452,11 @@
       <tr>
         <th scope="row">
           <a href="/prompt_library/development/skills/htmx-expert/">htmx Expert</a>
+          
+          <div class="pl-row pl-row-tight pl-mt-8">
+            <span class="ds-tag">Updated</span>
+            
+          </div>
           
         </th>
         <td><p class="pl-clamp">This skill should be used when users need help with htmx development, including implementing AJAX interactions, understanding htmx attributes (hx-get, hx-post, hx-swap, hx-target, hx-trigger), debugging htmx behavior, building hypermedia-driven applications, or following htmx best practices. Use when users ask about htmx patterns, server-side HTML responses, or transitioning from SPA frameworks to htmx. (user)</p></td>
@@ -472,6 +487,11 @@
         <th scope="row">
           <a href="/prompt_library/development/skills/github-wiki/">GitHub Wiki</a>
           
+          <div class="pl-row pl-row-tight pl-mt-8">
+            <span class="ds-tag">Updated</span>
+            
+          </div>
+          
         </th>
         <td><p class="pl-clamp">This skill should be used when creating, editing, or managing GitHub wiki pages. Use when writing wiki content, creating internal links between wiki pages, adding images, updating sidebar navigation, or working with .wiki.git repositories. Triggers on &quot;wiki&quot;, &quot;wiki page&quot;, &quot;update the wiki&quot;, &quot;add to wiki&quot;, or when working in a *.wiki directory or *.wiki.git repository.</p></td>
         
@@ -483,6 +503,11 @@
       <tr>
         <th scope="row">
           <a href="/prompt_library/development/skills/tugboat-cli/">Tugboat CLI</a>
+          
+          <div class="pl-row pl-row-tight pl-mt-8">
+            <span class="ds-tag">Updated</span>
+            
+          </div>
           
         </th>
         <td><p class="pl-clamp">This skill should be used when managing Tugboat preview environments via the tugboat CLI. It applies when creating, listing, rebuilding, refreshing, debugging, or administering Tugboat previews, services, and repositories. Triggers on tugboat commands, preview environment management, .tugboat/config.yml editing, and Tugboat QA workflow questions.</p></td>
@@ -502,7 +527,7 @@
           </div>
           
         </th>
-        <td><p class="pl-clamp">Analyze an xhgui/xhprof profile run from a DDEV environment. Provide one run ID for standalone analysis, or two for before/after comparison.</p></td>
+        <td><p class="pl-clamp">Analyze an xhgui/xhprof profile run from a DDEV environment. Use when given one run ID for standalone performance analysis, or two for before/after comparison.</p></td>
         
         
         <td class="ds-hint">ddev, xhgui, xhprof, performance, profiling, php</td>
@@ -512,6 +537,11 @@
       <tr>
         <th scope="row">
           <a href="/prompt_library/development/skills/data-dict-extractor/">Drupal Data Dictionary Extractor</a>
+          
+          <div class="pl-row pl-row-tight pl-mt-8">
+            <span class="ds-tag">Updated</span>
+            
+          </div>
           
         </th>
         <td><p class="pl-clamp">Generate Excel data dictionaries from Drupal 9/10 exported configuration. Use when working in a Drupal project that has a config sync directory and the user wants to document content types, taxonomy vocabularies, block types, media types, or paragraph types as spreadsheets. Triggers on requests like &quot;generate a data dictionary&quot;, &quot;document the content model&quot;, &quot;create field documentation&quot;, &quot;export Drupal fields to Excel&quot;, or similar.</p></td>
@@ -525,8 +555,13 @@
         <th scope="row">
           <a href="/prompt_library/development/skills/drupal-security-review/">Drupal Security Review</a>
           
+          <div class="pl-row pl-row-tight pl-mt-8">
+            <span class="ds-tag">Updated</span>
+            
+          </div>
+          
         </th>
-        <td><p class="pl-clamp">Deep security review of a Drupal site&#39;s CUSTOM code (modules + theme) running under DDEV, followed by recorded exploit-demonstration videos produced with the Playwright Agent CLI (playwright-cli) via the e0ipso/ddev-playwright-cli add-on. Use when the user wants to audit a DDEV Drupal codebase for vulnerabilities AND get reproducible video proofs-of-concept, especially on projects that do NOT already have a Playwright test harness. Not for diff-only PR review (use the built-in /security-review for that).</p></td>
+        <td><p class="pl-clamp">Deep security review of a Drupal site&#39;s CUSTOM code (modules + theme) running under DDEV, followed by recorded exploit-demonstration videos produced with the Playwright Agent CLI (playwright-cli) via the e0ipso/ddev-playwright-cli add-on. Use when the user wants to audit a DDEV Drupal codebase for vulnerabilities AND get reproducible video proofs-of-concept, especially on projects that do NOT already have a Playwright test harness. Not for diff-only pull request review; use a diff-focused review workflow for that.</p></td>
         
         
         <td class="ds-hint">drupal, security, ddev, playwright</td>
@@ -537,12 +572,34 @@
         <th scope="row">
           <a href="/prompt_library/development/skills/reviewing-skills/">Reviewing Skills</a>
           
+          <div class="pl-row pl-row-tight pl-mt-8">
+            <span class="ds-tag">Updated</span>
+            
+          </div>
+          
         </th>
-        <td><p class="pl-clamp">Reviews a Claude Code skill against skill-authoring best practices and produces a prioritized, non-blocking report. Use when creating, editing, or reviewing a SKILL.md, a skill&#39;s meta.yml, or a skill directory, or when asked whether a skill follows best practices.</p></td>
+        <td><p class="pl-clamp">Reviews an agent skill against skill-authoring best practices and produces a prioritized, non-blocking report. Use when creating, editing, or reviewing a SKILL.md, a skill&#39;s meta.yml, or a skill directory, or when asked whether a skill follows best practices.</p></td>
         
         
         <td class="ds-hint">skills, authoring, best practices, quality assurance</td>
         <td class="pl-nowrap ds-muted"><time datetime="2026-06-11">2026-06-11</time></td>
+      </tr>
+      
+      <tr>
+        <th scope="row">
+          <a href="/prompt_library/development/skills/lullabot-saas-security-review/">Lullabot SaaS Security Review</a>
+          
+          <div class="pl-row pl-row-tight pl-mt-8">
+            <span class="ds-tag">Updated</span>
+            
+          </div>
+          
+        </th>
+        <td><p class="pl-clamp">Produces a downloadable Markdown security review report evaluating a SaaS application or product for possible use at Lullabot, anchored to Lullabot&#39;s SaaS service evaluation guidance. Use this whenever someone asks for a Lullabot security review, a SaaS/vendor/tool security review for Lullabot, asks to evaluate or vet a cloud service or app for Lullabot use, or asks to revise/update an existing Lullabot security review. Trigger on phrases like &quot;security review&quot;, &quot;vendor review&quot;, &quot;vet this tool&quot;, &quot;is X safe to use at Lullabot&quot;, or references to the security review submissions spreadsheet, even when the word &quot;skill&quot; is not used.</p></td>
+        
+        
+        <td class="ds-hint">internal-operations, administration, security</td>
+        <td class="pl-nowrap ds-muted"><time datetime="2026-06-19">2026-06-19</time></td>
       </tr>
       
       <tr>
@@ -555,7 +612,7 @@
           </div>
           
         </th>
-        <td><p class="pl-clamp">Use when asked to record demo videos or screenshots of a Drupal site (running under DDEV) to share with people — e.g. &quot;make a demo video of &lt;feature&gt;&quot;, &quot;record a walkthrough&quot;, &quot;capture screenshots of this flow for the team&quot;, &quot;show this working&quot;. Produces 1080p, narrated, validated, presentable captures driven through the real UI with e0ipso/ddev-playwright-cli. Do NOT use for writing automated/CI Playwright tests (use the playwright-cli skill) or for non-Drupal / non-DDEV recording.</p></td>
+        <td><p class="pl-clamp">Use when asked to record demo videos or screenshots of a Drupal site (running under DDEV) to share with people — e.g. &quot;make a demo video of a feature&quot;, &quot;record a walkthrough&quot;, &quot;capture screenshots of this flow for the team&quot;, &quot;show this working&quot;. Produces 1080p, narrated, validated, presentable captures driven through the real UI with e0ipso/ddev-playwright-cli. Do NOT use for writing automated/CI Playwright tests (use the playwright-cli skill) or for non-Drupal / non-DDEV recording.</p></td>
         
         
         <td class="ds-hint">ddev, playwright</td>
@@ -565,6 +622,11 @@
       <tr>
         <th scope="row">
           <a href="/prompt_library/development/skills/pull-request-description/">Pull Request Description</a>
+          
+          <div class="pl-row pl-row-tight pl-mt-8">
+            <span class="ds-tag">Updated</span>
+            
+          </div>
           
         </th>
         <td><p class="pl-clamp">Write or improve a pull request or merge request description so a reviewer can act on it without reconstructing your reasoning from the diff. Use when opening a PR/MR, when asked to draft or rewrite a PR description or title, when filling in a PULL_REQUEST_TEMPLATE, or when a reviewer says a PR lacks context. Covers client-repo PRs, Drupal.org merge requests, and open source contributions.</p></td>
@@ -578,6 +640,11 @@
         <th scope="row">
           <a href="/prompt_library/development/skills/github-attachments/">GitHub Attachments</a>
           
+          <div class="pl-row pl-row-tight pl-mt-8">
+            <span class="ds-tag">Updated</span>
+            
+          </div>
+          
         </th>
         <td><p class="pl-clamp">Upload images, screenshots, videos, and other files to GitHub so they render inside an issue, pull request, comment, release note, or wiki page. Use when a GitHub body needs an embedded screenshot or diagram, when asked to &quot;attach this image to the issue&quot;, when a bug report needs a visual, or when a PR description should show before/after screenshots. Covers the gh --attach flag, the undocumented user-attachments upload endpoint it falls back to, MIME/size limits, and the markdown to embed the result.</p></td>
         
@@ -590,12 +657,34 @@
         <th scope="row">
           <a href="/prompt_library/development/skills/refresh/">Refresh</a>
           
+          <div class="pl-row pl-row-tight pl-mt-8">
+            <span class="ds-tag">Updated</span>
+            
+          </div>
+          
         </th>
         <td><p class="pl-clamp">Return a git repo to a clean, up-to-date default branch. Discards throwaway local changes, removes untracked files, checks out the default branch (main/master/develop, whatever origin says) and fast-forwards it. Stops without touching anything if it finds work that looks worth keeping, meaning real uncommitted edits or commits that exist only locally. Use when the user types /refresh, or asks to reset, clean up, or refresh a repo or checkout, or to &quot;get back to main and pull&quot; or start fresh from the latest default branch.</p></td>
         
         
         <td class="ds-hint">git, local-development</td>
         <td class="pl-nowrap ds-muted"><time datetime="2026-09-22">2026-09-22</time></td>
+      </tr>
+      
+      <tr>
+        <th scope="row">
+          <a href="/prompt_library/development/skills/adr-review/">ADR Review</a>
+          
+          <div class="pl-row pl-row-tight pl-mt-8">
+            <span class="ds-tag">Updated</span>
+            
+          </div>
+          
+        </th>
+        <td><p class="pl-clamp">Reviews code against its ADRs and Lullabot&#39;s. Use when asked for an ADR review.</p></td>
+        
+        
+        <td class="ds-hint">adr, architecture, code-review, drupal, php, front-end</td>
+        <td class="pl-nowrap ds-muted"><time datetime="2026-11-11">2026-11-11</time></td>
       </tr>
       
     </tbody>

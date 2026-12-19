@@ -144,9 +144,9 @@
   
   <section class="pl-stack-sm" aria-label="Search the library">
     <div class="pl-row">
-      <span class="ds-count">52 resources</span>
+      <span class="ds-count">53 resources</span>
       <span class="ds-count">5 content types</span>
-      <span class="ds-count">7 disciplines</span>
+      <span class="ds-count">6 disciplines</span>
     </div>
 
     <div class="ds-band">
@@ -215,12 +215,27 @@
         
           <div class="swiper-slide">
             <article class="ds-panel pl-recent">
+              <h3 class="ds-heading-md"><a class="ds-link" href="/prompt_library/development/skills/adr-review/">ADR Review</a></h3>
+              <div class="pl-row pl-row-tight">
+                <span class="ds-tag">Skills</span>
+                <span class="ds-tag">Development</span>
+                
+                <span class="ds-tag">Updated</span>
+              </div>
+              <p class="ds-body-sm">Reviews code against its ADRs and Lullabot&#39;s. Use when asked for an ADR review.</p>
+            </article>
+          </div>
+        
+        
+        
+          <div class="swiper-slide">
+            <article class="ds-panel pl-recent">
               <h3 class="ds-heading-md"><a class="ds-link" href="/prompt_library/development/skills/refresh/">Refresh</a></h3>
               <div class="pl-row pl-row-tight">
                 <span class="ds-tag">Skills</span>
                 <span class="ds-tag">Development</span>
                 
-                
+                <span class="ds-tag">Updated</span>
               </div>
               <p class="ds-body-sm">Return a git repo to a clean, up-to-date default branch. Discards throwaway local changes, removes untracked files, checks out the default branch (main/master/develop, whatever origin says) and fast-forwards it. Stops without touching anything if it finds work that looks worth keeping, meaning real uncommitted edits or commits that exist only locally. Use when the user types /refresh, or asks to reset, clean up, or refresh a repo or checkout, or to &quot;get back to main and pull&quot; or start fresh from the latest default branch.</p>
             </article>
@@ -235,7 +250,7 @@
                 <span class="ds-tag">Skills</span>
                 <span class="ds-tag">Development</span>
                 
-                
+                <span class="ds-tag">Updated</span>
               </div>
               <p class="ds-body-sm">Upload images, screenshots, videos, and other files to GitHub so they render inside an issue, pull request, comment, release note, or wiki page. Use when a GitHub body needs an embedded screenshot or diagram, when asked to &quot;attach this image to the issue&quot;, when a bug report needs a visual, or when a PR description should show before/after screenshots. Covers the gh --attach flag, the undocumented user-attachments upload endpoint it falls back to, MIME/size limits, and the markdown to embed the result.</p>
             </article>
@@ -250,7 +265,7 @@
                 <span class="ds-tag">Skills</span>
                 <span class="ds-tag">Development</span>
                 
-                
+                <span class="ds-tag">Updated</span>
               </div>
               <p class="ds-body-sm">Write or improve a pull request or merge request description so a reviewer can act on it without reconstructing your reasoning from the diff. Use when opening a PR/MR, when asked to draft or rewrite a PR description or title, when filling in a PULL_REQUEST_TEMPLATE, or when a reviewer says a PR lacks context. Covers client-repo PRs, Drupal.org merge requests, and open source contributions.</p>
             </article>
@@ -265,7 +280,7 @@
                 <span class="ds-tag">Skills</span>
                 <span class="ds-tag">Project Management</span>
                 
-                
+                <span class="ds-tag">Updated</span>
               </div>
               <p class="ds-body-sm">Draft concise, verified issues, tickets, and bug reports that maintainers can triage and discuss. Use when filing a GitHub issue or Jira ticket, reporting a bug, writing a feature request or task, filling in an ISSUE_TEMPLATE, filing a Drupal.org issue, or grooming vague tickets in a backlog. Covers titles, descriptions, acceptance criteria, reproduction steps, and labeling.</p>
             </article>
@@ -282,7 +297,7 @@
                 <span class="ds-tag">v1.0.0</span>
                 
               </div>
-              <p class="ds-body-sm">Use when asked to record demo videos or screenshots of a Drupal site (running under DDEV) to share with people — e.g. &quot;make a demo video of &lt;feature&gt;&quot;, &quot;record a walkthrough&quot;, &quot;capture screenshots of this flow for the team&quot;, &quot;show this working&quot;. Produces 1080p, narrated, validated, presentable captures driven through the real UI with e0ipso/ddev-playwright-cli. Do NOT use for writing automated/CI Playwright tests (use the playwright-cli skill) or for non-Drupal / non-DDEV recording.</p>
+              <p class="ds-body-sm">Use when asked to record demo videos or screenshots of a Drupal site (running under DDEV) to share with people — e.g. &quot;make a demo video of a feature&quot;, &quot;record a walkthrough&quot;, &quot;capture screenshots of this flow for the team&quot;, &quot;show this working&quot;. Produces 1080p, narrated, validated, presentable captures driven through the real UI with e0ipso/ddev-playwright-cli. Do NOT use for writing automated/CI Playwright tests (use the playwright-cli skill) or for non-Drupal / non-DDEV recording.</p>
             </article>
           </div>
         
@@ -290,12 +305,12 @@
         
           <div class="swiper-slide">
             <article class="ds-panel pl-recent">
-              <h3 class="ds-heading-md"><a class="ds-link" href="/prompt_library/admin/skills/lullabot-saas-security-review/">Lullabot SaaS Security Review</a></h3>
+              <h3 class="ds-heading-md"><a class="ds-link" href="/prompt_library/development/skills/lullabot-saas-security-review/">Lullabot SaaS Security Review</a></h3>
               <div class="pl-row pl-row-tight">
                 <span class="ds-tag">Skills</span>
-                <span class="ds-tag">Admin</span>
+                <span class="ds-tag">Development</span>
                 
-                
+                <span class="ds-tag">Updated</span>
               </div>
               <p class="ds-body-sm">Produces a downloadable Markdown security review report evaluating a SaaS application or product for possible use at Lullabot, anchored to Lullabot&#39;s SaaS service evaluation guidance. Use this whenever someone asks for a Lullabot security review, a SaaS/vendor/tool security review for Lullabot, asks to evaluate or vet a cloud service or app for Lullabot use, or asks to revise/update an existing Lullabot security review. Trigger on phrases like &quot;security review&quot;, &quot;vendor review&quot;, &quot;vet this tool&quot;, &quot;is X safe to use at Lullabot&quot;, or references to the security review submissions spreadsheet, even when the word &quot;skill&quot; is not used.</p>
             </article>
@@ -310,7 +325,7 @@
                 <span class="ds-tag">Skills</span>
                 <span class="ds-tag">Project Management</span>
                 
-                
+                <span class="ds-tag">Updated</span>
               </div>
               <p class="ds-body-sm">Generate, compare, select, and refine multiple distinct ideas using the Idea Crucible Method. Use when the user wants to brainstorm several options for a task, weigh alternatives against criteria, pick the strongest one with clear justification, and iteratively refine it. Triggers on ideation, brainstorming, comparing options/approaches, decision-making between alternatives, and strategic problem-solving — even when the user doesn&#39;t name the method.</p>
             </article>
@@ -325,9 +340,9 @@
                 <span class="ds-tag">Skills</span>
                 <span class="ds-tag">Development</span>
                 
-                
+                <span class="ds-tag">Updated</span>
               </div>
-              <p class="ds-body-sm">Reviews a Claude Code skill against skill-authoring best practices and produces a prioritized, non-blocking report. Use when creating, editing, or reviewing a SKILL.md, a skill&#39;s meta.yml, or a skill directory, or when asked whether a skill follows best practices.</p>
+              <p class="ds-body-sm">Reviews an agent skill against skill-authoring best practices and produces a prioritized, non-blocking report. Use when creating, editing, or reviewing a SKILL.md, a skill&#39;s meta.yml, or a skill directory, or when asked whether a skill follows best practices.</p>
             </article>
           </div>
         
@@ -340,7 +355,7 @@
                 <span class="ds-tag">Skills</span>
                 <span class="ds-tag">Quality Assurance</span>
                 
-                
+                <span class="ds-tag">Updated</span>
               </div>
               <p class="ds-body-sm">Turn a Screaming Frog &#39;All Outlinks&#39; CSV export into a clean broken-links report (Excel workbook). Use whenever the user has a Screaming Frog outlinks export and wants to find, triage, report on, or clean up broken links — including phrasings like &#39;broken link report&#39;, &#39;dead links&#39;, &#39;find the 404s&#39;, &#39;clean up this outlinks export&#39;, &#39;which links are broken&#39;, or &#39;report on bad links from this crawl&#39;. Trigger even if the user hands over a CSV with From/To/Status Code columns and asks what&#39;s broken.</p>
             </article>
@@ -355,9 +370,9 @@
                 <span class="ds-tag">Skills</span>
                 <span class="ds-tag">Development</span>
                 
-                
+                <span class="ds-tag">Updated</span>
               </div>
-              <p class="ds-body-sm">Deep security review of a Drupal site&#39;s CUSTOM code (modules + theme) running under DDEV, followed by recorded exploit-demonstration videos produced with the Playwright Agent CLI (playwright-cli) via the e0ipso/ddev-playwright-cli add-on. Use when the user wants to audit a DDEV Drupal codebase for vulnerabilities AND get reproducible video proofs-of-concept, especially on projects that do NOT already have a Playwright test harness. Not for diff-only PR review (use the built-in /security-review for that).</p>
+              <p class="ds-body-sm">Deep security review of a Drupal site&#39;s CUSTOM code (modules + theme) running under DDEV, followed by recorded exploit-demonstration videos produced with the Playwright Agent CLI (playwright-cli) via the e0ipso/ddev-playwright-cli add-on. Use when the user wants to audit a DDEV Drupal codebase for vulnerabilities AND get reproducible video proofs-of-concept, especially on projects that do NOT already have a Playwright test harness. Not for diff-only pull request review; use a diff-focused review workflow for that.</p>
             </article>
           </div>
         
@@ -370,27 +385,13 @@
                 <span class="ds-tag">Skills</span>
                 <span class="ds-tag">Quality Assurance</span>
                 
-                
+                <span class="ds-tag">Updated</span>
               </div>
-              <p class="ds-body-sm">Improve test quality using mutation testing analysis. Runs Stryker, analyzes survived mutants, suggests improvements, and iteratively strengthens tests.</p>
+              <p class="ds-body-sm">Improve test quality using mutation testing analysis. Use when asked to analyze Stryker survivors, suggest improvements, or iteratively strengthen tests for a specific file.</p>
             </article>
           </div>
         
         
-        
-          <div class="swiper-slide">
-            <article class="ds-panel pl-recent">
-              <h3 class="ds-heading-md"><a class="ds-link" href="/prompt_library/content-strategy/skills/content-inventory/">Content Inventory</a></h3>
-              <div class="pl-row pl-row-tight">
-                <span class="ds-tag">Skills</span>
-                <span class="ds-tag">Content Strategy</span>
-                
-                
-              </div>
-              <p class="ds-body-sm">Transform transform Screaming Frog CSV exports into client-ready audit spreadsheets (CSV or Excel). Use when the user needs to: (1) run a content audit or content inventory from Screaming Frog data, (2) understand what Screaming Frog exports are needed for an audit, (3) validate input CSVs before running the tool, (4) troubleshoot content inventory tool errors, (5) understand the output audit spreadsheet columns and format. Requires Python 3, pandas, and openpyxl.
-</p>
-            </article>
-          </div>
         
         
         
@@ -530,7 +531,7 @@
 <article class="ds-panel pl-type-card">
   <div class="pl-type-card__head">
     <h3 class="ds-heading-md">Skills</h3>
-    <span class="ds-stat">26</span>
+    <span class="ds-stat">27</span>
   </div>
   <p class="ds-body-sm">Installable workflows for Claude Code and project-specific tasks.</p>
   <a class="ds-btn-text" href="/prompt_library/skills/">Browse <span class="visually-hidden">skills</span> <svg class="ds-btn-arrow" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 12" fill="none" aria-hidden="true"><path fill-rule="evenodd" clip-rule="evenodd" d="M31.5354 5.60827C31.8215 5.89446 31.8215 6.35846 31.5354 6.64464L26.8717 11.3083C26.5855 11.5945 26.1215 11.5945 25.8353 11.3083C25.5491 11.0221 25.5491 10.5581 25.8353 10.2719L29.248 6.85928L0 6.85928V5.39363L29.248 5.39363L25.8353 1.98098C25.5491 1.69479 25.5491 1.23079 25.8353 0.944607C26.1215 0.658421 26.5855 0.658421 26.8717 0.944607L31.5354 5.60827Z" fill="currentColor"/></svg></a>
@@ -630,7 +631,7 @@
             
             
             <td>
-              <a href="/prompt_library/development/skills/" aria-label="14 skills in Development">14</a>
+              <a href="/prompt_library/development/skills/" aria-label="16 skills in Development">16</a>
             </td>
             
             
@@ -780,7 +781,7 @@
             
             
             <td>
-              <a href="/prompt_library/admin/skills/" aria-label="1 skills in Admin">1</a>
+              <span class="ds-muted" aria-label="None">&ndash;</span>
             </td>
             
             

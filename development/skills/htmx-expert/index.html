@@ -162,7 +162,7 @@
         
         
         
-        <div><dt>Updated</dt><dd><time datetime="2026-04-28">2026-04-28</time></dd></div>
+        <div><dt>Updated</dt><dd><time datetime="2026-12-09">2026-12-09</time></dd></div>
         
         
         <div><dt>Added</dt><dd><time datetime="2026-03-17">2026-03-17</time></dd></div>
@@ -194,7 +194,7 @@
       
       <div class="pl-item-actions pl-mt-32">
         
-        <button type="button" class="ds-btn ds-btn-secondary" data-copy="Fetch the skill definition from https://lullabot.github.io/prompt_library/development/skills/htmx-expert/SKILL.md and add it to my skills.">
+        <button type="button" class="ds-btn ds-btn-secondary" data-copy="Download https://lullabot.github.io/prompt_library/development/skills/htmx-expert/htmx-expert-resources.zip — it contains a skill definition (SKILL.md) and companion resources. Extract it and install the skill and its resources.">
           <span data-copy-label>Copy for agent</span>
         </button>
       </div>
@@ -204,7 +204,43 @@
       
 
       
+      <details class="pl-mt-32">
+        <summary class="ds-label-caps">Changelog (2 entries)</summary>
+        <ul class="pl-changelog">
+          
+          <li class="ds-body-sm">
+            
+            <time class="ds-muted pl-nowrap" datetime="2026-12-09">2026-12-09</time>
+            <span>Added a loopback prototype server companion and safer prototype guidance</span>
+          </li>
+          
+          <li class="ds-body-sm">
+            
+            <time class="ds-muted pl-nowrap" datetime="2026-12-09">2026-12-09</time>
+            <span>The prototype server answers POST requests, and the config example keeps hx-on attributes working</span>
+          </li>
+          
+        </ul>
+      </details>
+      
 
+      
+      <details class="pl-mt-24">
+        <summary class="ds-label-caps">Installation and resources</summary>
+        <p class="ds-body-sm pl-mt-16">This skill includes companion scripts and files. Download them to your local <code>~/.claude/skills/</code> directory.</p>
+        
+        <p class="pl-mt-16"><a href="/prompt_library/development/skills/htmx-expert/htmx-expert-resources.zip" class="ds-btn-text" download>Download all as .zip <svg class="ds-btn-arrow" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 12" fill="none" aria-hidden="true"><path fill-rule="evenodd" clip-rule="evenodd" d="M31.5354 5.60827C31.8215 5.89446 31.8215 6.35846 31.5354 6.64464L26.8717 11.3083C26.5855 11.5945 26.1215 11.5945 25.8353 11.3083C25.5491 11.0221 25.5491 10.5581 25.8353 10.2719L29.248 6.85928L0 6.85928V5.39363L29.248 5.39363L25.8353 1.98098C25.5491 1.69479 25.5491 1.23079 25.8353 0.944607C26.1215 0.658421 26.5855 0.658421 26.8717 0.944607L31.5354 5.60827Z" fill="currentColor"/></svg></a></p>
+        
+        <ul class="pl-resources">
+          
+          <li><a href="/prompt_library/development/skills/htmx-expert/references/practical-patterns.md" class="ds-link pl-mono" download>references/practical-patterns.md</a></li>
+          
+          <li><a href="/prompt_library/development/skills/htmx-expert/scripts/dev_server.py" class="ds-link pl-mono" download>scripts/dev_server.py</a></li>
+          
+          <li><a href="/prompt_library/development/skills/htmx-expert/tests/test_dev_server.py" class="ds-link pl-mono" download>tests/test_dev_server.py</a></li>
+          
+        </ul>
+      </details>
       
     </section>
 
@@ -215,6 +251,19 @@ description: &quot;This skill should be used when users need help with htmx deve
 ---
 
 # htmx Expert
+
+## Requirements
+
+For guidance, source read/edit access and a browser are sufficient. Running an application needs htmx and its project's backend, HTTP server, and dependency manager; Flask examples require Flask only if used. The bundled development server needs Python 3 and uses only its standard library. Extension loading needs the selected extension and network access unless served locally. No authentication or MCP server is needed for the local prototype.
+
+Resolve `SKILL_DIR` to the absolute directory containing the loaded `SKILL.md`, using the skill location supplied by the agent or locating this file. Set it explicitly (for example, `SKILL_DIR=&quot;/path/to/installed/htmx-expert&quot;`); do not derive it from the project working directory. Run project-relative commands from the working project and use `&quot;$SKILL_DIR/...&quot;` for companions.
+
+## Safety and review
+
+Review generated server code and shell commands before execution outside a verified secure sandbox. Serve only a dedicated prototype directory with public/synthetic fixtures on loopback; the helper is a development server, not a production deployment. Browser requests can mutate the backend: test POST/PUT/PATCH/DELETE only on authorized disposable data, retaining server-side authorization, escaping, and CSRF validation. `hx-confirm` is a user prompt, not authorization. Keep request origins restricted and script processing disabled unless a reviewed feature needs them. History snapshots and logs may contain personal data; disable history caching on sensitive views and avoid shipping debug logging. A human reviews accessibility, security behavior, examples, and any deployment or sharing destination before delivery.
+
+Outside a verified secure sandbox, a human must read and understand unreviewed shell commands and generated code before execution. Always review MCP data-changing operations if an MCP alternative is used. Use least privilege; tool installation requires Security Team review and verification of upstream identity. Personal information requires approved tooling integrated with its source system; confidential information requires specifically approved tools; non-public information requires tools that neither train on nor retain it. Never send sensitive non-public data to public AI models. Stop when eligibility is unknown. An AI check does not replace human self-review before sharing, publishing, or handing work to another reviewer.
+
 
 This skill provides comprehensive guidance for htmx development, the library that extends HTML to access modern browser features directly without JavaScript.
 
@@ -481,9 +530,9 @@ htmx.config.timeout = 0; // Request timeout (0 = none)
 htmx.config.historyCacheSize = 10;
 htmx.config.globalViewTransitions = false;
 htmx.config.scrollBehavior = 'instant'; // or 'smooth', 'auto'
-htmx.config.selfRequestsOnly = false;
-htmx.config.allowScriptTags = true;
-htmx.config.allowEval = true;
+htmx.config.selfRequestsOnly = true;
+htmx.config.allowScriptTags = false;
+htmx.config.allowEval = true; // Default. false disables hx-on*, trigger filters and js: values
 ```
 
 Or via meta tag:
@@ -576,7 +625,7 @@ htmx will NOT work when opening HTML files directly from the filesystem (`file:/
 
 ```bash
 # Simple Python server (recommended for development)
-python3 -m http.server 8000
+python3 -m http.server 8000 --bind 127.0.0.1 --directory ./prototype
 
 # Or create a custom server with API endpoints
 python3 server.py
@@ -588,140 +637,17 @@ For htmx examples and prototypes, create a simple Python server that:
 1. Serves static files (HTML, CSS, JS)
 2. Provides API endpoints that return HTML fragments
 
-```python
-from http.server import HTTPServer, SimpleHTTPRequestHandler
-from urllib.parse import urlparse, parse_qs
+Run the bundled companion from the working project after code/command review:
 
-class HtmxHandler(SimpleHTTPRequestHandler):
-    def do_GET(self):
-        path = urlparse(self.path).path
-
-        if path.startswith(&quot;/api/&quot;):
-            # Return HTML fragment
-            self.send_response(200)
-            self.send_header(&quot;Content-Type&quot;, &quot;text/html&quot;)
-            self.end_headers()
-            self.wfile.write(b&quot;&lt;div&gt;Response HTML&lt;/div&gt;&quot;)
-        else:
-            # Serve static files
-            super().do_GET()
-
-HTTPServer((&quot;&quot;, 8000), HtmxHandler).serve_forever()
+```bash
+python3 &quot;$SKILL_DIR/scripts/dev_server.py&quot; --directory ./prototype --port 8000
 ```
+
+It binds only to `127.0.0.1`, serves the selected dedicated directory, and returns a sample HTML fragment for GET and POST `/api/*`. Keep private files and symlinks out of that directory. Read [scripts/dev_server.py](scripts/dev_server.py) to adapt the handler; this example is not a production server. Verify it with `python3 -m unittest discover -s &quot;$SKILL_DIR/tests&quot;`.
 
 ## Practical Implementation Lessons
 
-### Loading Indicators with CSS Spinner
-
-Use CSS-only spinners instead of image files for better performance:
-
-```html
-&lt;button hx-get=&quot;/api/slow&quot;
-        hx-indicator=&quot;#spinner&quot;&gt;
-    Load
-    &lt;span id=&quot;spinner&quot; class=&quot;spinner htmx-indicator&quot;&gt;&lt;/span&gt;
-&lt;/button&gt;
-
-&lt;style&gt;
-.htmx-indicator { display: none; }
-.htmx-request .htmx-indicator { display: inline-block; }
-
-.spinner {
-    width: 20px;
-    height: 20px;
-    border: 2px solid #f3f3f3;
-    border-top: 2px solid #3d72d7;
-    border-radius: 50%;
-    animation: spin 1s linear infinite;
-}
-@keyframes spin {
-    0% { transform: rotate(0deg); }
-    100% { transform: rotate(360deg); }
-}
-&lt;/style&gt;
-```
-
-### Input Search with Proper Trigger
-
-Use `input changed` instead of `keyup changed` for better UX (catches paste, autofill):
-
-```html
-&lt;input type=&quot;search&quot;
-       name=&quot;q&quot;
-       hx-get=&quot;/api/search&quot;
-       hx-trigger=&quot;input changed delay:300ms, search&quot;
-       hx-target=&quot;#results&quot;&gt;
-```
-
-The `search` trigger handles the search input's clear button (X).
-
-### Self-Targeting with Polling
-
-For elements that replace themselves (polling), use `hx-target=&quot;this&quot;`:
-
-```html
-&lt;div hx-get=&quot;/api/time&quot;
-     hx-trigger=&quot;load, every 2s&quot;
-     hx-target=&quot;this&quot;
-     hx-swap=&quot;innerHTML&quot;&gt;
-    Loading...
-&lt;/div&gt;
-```
-
-### Row Updates with closest
-
-For list items where each row has its own update button:
-
-```html
-&lt;li id=&quot;item-1&quot;&gt;
-    &lt;span&gt;Item 1&lt;/span&gt;
-    &lt;button hx-get=&quot;/api/update-item/1&quot;
-            hx-target=&quot;closest li&quot;
-            hx-swap=&quot;outerHTML&quot;&gt;
-        Update
-    &lt;/button&gt;
-&lt;/li&gt;
-```
-
-Server returns complete `&lt;li&gt;` element with new htmx attributes intact.
-
-### Event Attribute Syntax
-
-The `hx-on::` syntax uses double colons for htmx events:
-
-```html
-&lt;!-- Correct --&gt;
-&lt;button hx-on::before-request=&quot;console.log('starting')&quot;&gt;
-
-&lt;!-- Also correct (older syntax) --&gt;
-&lt;button hx-on:htmx:before-request=&quot;console.log('starting')&quot;&gt;
-```
-
-### Combining Multiple Triggers
-
-Separate triggers with commas:
-
-```html
-&lt;div hx-get=&quot;/api/data&quot;
-     hx-trigger=&quot;load, every 5s, click from:#refresh-btn&quot;&gt;
-```
-
-### Form POST with Loading State
-
-Combine `hx-indicator` and `hx-disabled-elt` for complete UX:
-
-```html
-&lt;form hx-post=&quot;/api/submit&quot;
-      hx-target=&quot;#result&quot;
-      hx-indicator=&quot;#spinner&quot;
-      hx-disabled-elt=&quot;find button&quot;&gt;
-    &lt;input name=&quot;email&quot; required&gt;
-    &lt;button type=&quot;submit&quot;&gt;
-        Submit
-        &lt;span id=&quot;spinner&quot; class=&quot;spinner htmx-indicator&quot;&gt;&lt;/span&gt;
-    &lt;/button&gt;
-&lt;/form&gt;
-```
+See [references/practical-patterns.md](references/practical-patterns.md) for concrete spinner, search, polling, row, event, and form examples. Event-handler examples require a reviewed evaluation configuration.
 
 ## Additional Resources
 

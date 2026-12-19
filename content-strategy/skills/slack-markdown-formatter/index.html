@@ -162,7 +162,7 @@
         
         
         
-        <div><dt>Updated</dt><dd><time datetime="2026-04-28">2026-04-28</time></dd></div>
+        <div><dt>Updated</dt><dd><time datetime="2026-12-10">2026-12-10</time></dd></div>
         
         
         <div><dt>Added</dt><dd><time datetime="2026-04-13">2026-04-13</time></dd></div>
@@ -204,6 +204,25 @@
       
 
       
+      <details class="pl-mt-32">
+        <summary class="ds-label-caps">Changelog (2 entries)</summary>
+        <ul class="pl-changelog">
+          
+          <li class="ds-body-sm">
+            
+            <time class="ds-muted pl-nowrap" datetime="2026-12-10">2026-12-10</time>
+            <span>Corrected link formatting and added recipient and private-preview review</span>
+          </li>
+          
+          <li class="ds-body-sm">
+            
+            <time class="ds-muted pl-nowrap" datetime="2026-12-10">2026-12-10</time>
+            <span>Text pasted into the Slack editor keeps [text](url) links; &lt;url|text&gt; is used only for API, webhook, and Block Kit messages</span>
+          </li>
+          
+        </ul>
+      </details>
+      
 
       
       <details class="pl-mt-24">
@@ -228,6 +247,16 @@ description: &quot;This skill should be used when users request messages, notifi
 ---
 
 # Slack Markdown Formatter
+
+## Requirements
+
+No external tools, packages, authentication, or shell access are required to format a supplied message. Slack access is optional for previewing in the intended editor. Sending messages, uploading files, or resolving private workspace IDs requires an authenticated Slack account/integration with permission for the destination. Block Kit Builder is an optional external preview service, not a prerequisite for drafting.
+
+## Safety and review
+
+Formatting produces a draft; it does not authorize sending. A human must review facts, tone, recipients, mentions, links, attachments, and relevant AI disclosure before sharing. Sending/editing a message, uploading a file, or testing notifications is an external mutation requiring explicit destination scope and human review, including every MCP data-changing call. Avoid mass mentions unless the human approves the notification audience.
+
+Messages can expose personal information, private channel IDs, internal URLs, and client material. Keep drafts in an eligible workspace; non-public information requires tools that neither train on nor retain it, confidential information requires specific approval, and personal information requires a specifically approved integrated tool. Never paste private messages into public Block Kit preview tools. Preview with synthetic/public text when possible; a private channel is still a sharing destination. Humans retain final client communication decisions.
 
 ## Overview
 
@@ -274,10 +303,18 @@ Slack's mrkdwn is NOT standard markdown. Key differences include:
 
 ### Links
 
-**IMPORTANT:** Despite Slack's official documentation suggesting `&lt;url|text&gt;` syntax, in practice this format often does NOT work correctly. Use standard markdown link format instead:
+Link syntax depends on where the message goes. Assume it will be pasted into the Slack editor unless it is for the API, a webhook, or Block Kit.
+
+**Pasted into the Slack editor (default):** use standard markdown links. `&lt;url|text&gt;` often does not render when pasted.
 
 ```
 [link text](https://example.com)
+```
+
+**API, webhook, or Block Kit `mrkdwn` fields:** use `&lt;url|text&gt;`, as documented by [Slack’s formatting guide](https://docs.slack.dev/messaging/formatting-message-text/).
+
+```
+&lt;https://example.com|link text&gt;
 ```
 
 **Auto-linking:**
@@ -365,7 +402,7 @@ Block Kit messages can embed mrkdwn text in specific text fields using:
 ### Step 2: Apply Slack-Specific Syntax
 - Replace `**bold**` with `*bold*`
 - Replace `*italic*` with `_italic_`
-- Keep standard markdown links `[text](url)` format (do NOT use `&lt;url|text&gt;`)
+- Keep `[text](url)` links for text pasted into the Slack editor (the default); use `&lt;url|text&gt;` for API, webhook, or Block Kit `mrkdwn`
 - Add Slack mentions using `&lt;@user&gt;` or `&lt;#channel&gt;` format
 - Remove unsupported features (headings, tables, etc.)
 

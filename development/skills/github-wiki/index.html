@@ -162,7 +162,7 @@
         
         
         
-        <div><dt>Updated</dt><dd><time datetime="2026-04-28">2026-04-28</time></dd></div>
+        <div><dt>Updated</dt><dd><time datetime="2026-12-09">2026-12-09</time></dd></div>
         
         
         <div><dt>Added</dt><dd><time datetime="2026-04-13">2026-04-13</time></dd></div>
@@ -204,6 +204,19 @@
       
 
       
+      <details class="pl-mt-32">
+        <summary class="ds-label-caps">Changelog (1 entry)</summary>
+        <ul class="pl-changelog">
+          
+          <li class="ds-body-sm">
+            
+            <time class="ds-muted pl-nowrap" datetime="2026-12-09">2026-12-09</time>
+            <span>Clarified wiki prerequisites and review before immediate publication</span>
+          </li>
+          
+        </ul>
+      </details>
+      
 
       
       <details class="pl-mt-24">
@@ -213,8 +226,6 @@
         <p class="pl-mt-16"><a href="/prompt_library/development/skills/github-wiki/github-wiki-resources.zip" class="ds-btn-text" download>Download all as .zip <svg class="ds-btn-arrow" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 12" fill="none" aria-hidden="true"><path fill-rule="evenodd" clip-rule="evenodd" d="M31.5354 5.60827C31.8215 5.89446 31.8215 6.35846 31.5354 6.64464L26.8717 11.3083C26.5855 11.5945 26.1215 11.5945 25.8353 11.3083C25.5491 11.0221 25.5491 10.5581 25.8353 10.2719L29.248 6.85928L0 6.85928V5.39363L29.248 5.39363L25.8353 1.98098C25.5491 1.69479 25.5491 1.23079 25.8353 0.944607C26.1215 0.658421 26.5855 0.658421 26.8717 0.944607L31.5354 5.60827Z" fill="currentColor"/></svg></a></p>
         
         <ul class="pl-resources">
-          
-          <li><a href="/prompt_library/development/skills/github-wiki/references/api_reference.md" class="ds-link pl-mono" download>references/api_reference.md</a></li>
           
           <li><a href="/prompt_library/development/skills/github-wiki/references/gollum-link-syntax.md" class="ds-link pl-mono" download>references/gollum-link-syntax.md</a></li>
           
@@ -230,6 +241,17 @@ description: This skill should be used when creating, editing, or managing GitHu
 ---
 
 # GitHub Wiki
+
+## Requirements
+
+Git, a shell, local Markdown/file editing, and authenticated read access to the separate `.wiki.git` repository. Publishing requires wiki write access and network access to GitHub; an initial wiki page may need to be created in the web UI before cloning. Optional browser inspection verifies rendered links. No MCP server or special agent command is required.
+
+## Safety and review
+
+Local drafting does not publish. Before pushing, a human reads all changed pages/assets, verifies sources and links, checks the wiki's visibility and client preferences, and reviews the exact staged diff and remote/branch. Use only the wiki write permission needed; stage specific files so unrelated work is not published. Check images and document metadata for private information. Push publishes immediately, so obtain authorization for the intended destination and scope before it. A human self-review must happen before asking others to review the generated draft or sharing it; disclose relevant AI use when project/client rules require it.
+
+Outside a verified secure sandbox, a human must read and understand unreviewed shell commands and generated code before execution. Always review MCP data-changing operations if an MCP alternative is used. Use least privilege; tool installation requires Security Team review and verification of upstream identity. Personal information requires approved tooling integrated with its source system; confidential information requires specifically approved tools; non-public information requires tools that neither train on nor retain it. Never send sensitive non-public data to public AI models. Stop when eligibility is unknown. An AI check does not replace human self-review before sharing, publishing, or handing work to another reviewer.
+
 
 ## Overview
 
@@ -270,8 +292,8 @@ git clone https://github.com/OWNER/REPO.wiki.git
 ```
 
 Within a project, the wiki repo is typically at a path like
-`code/REPO.wiki/` or similar. Check the project's CLAUDE.md or
-memory files for the exact location.
+`code/REPO.wiki/` or similar. Check the project's agent instructions or
+documented repository layout for the exact location.
 
 ### Pushing Changes
 
@@ -280,12 +302,12 @@ on GitHub immediately after push — there is no build step or CI.
 
 ```bash
 cd path/to/repo.wiki
-git add -A
+git add -- &lt;reviewed-page-and-asset-paths&gt;
 git commit -m &quot;Description of changes&quot;
-git push origin master
+git push origin &lt;verified-default-branch&gt;
 ```
 
-Note: Wiki repos typically use `master` as the default branch, not `main`.
+Verify the wiki remote's HEAD/default branch; do not assume `master` or `main`.
 
 ## Creating Wiki Pages
 
@@ -381,7 +403,7 @@ controlled dimensions:
 2. **Add internal links** using `[[Display Text|page-name]]` syntax
 3. **Update `_Sidebar.md`** to add navigation links to the new pages
 4. **Update `Home.md`** if the new section should be listed on the landing page
-5. **Commit and push** to make changes live immediately
+5. **Review and publish** — human self-review of the full staged diff, destination, and visibility precedes the authorized commit/push; changes become live immediately
 6. **Verify links** — broken links render as red text with class `internal absent`
 
 ## Troubleshooting
@@ -402,7 +424,7 @@ controlled dimensions:
 
 - Verify the `.md` file is at the repository root (not in a subdirectory
   unless using Gollum subdirectory support)
-- Verify the file was pushed to the remote (`git push origin master`)
+- Verify the file was pushed to the remote (`git push origin &lt;verified-default-branch&gt;`)
 - Check that the file has a `.md` extension
 
 </code></pre>
