@@ -2,8 +2,9 @@ name: Bump lullabot-skills submodule
 
 # Triggered by Lullabot/lullabot-skills via repository_dispatch on every
 # push to its main branch. Pulls the latest commit into the submodule
-# pointer, commits, and pushes — which fires deploy.yml on the new commit
-# and rebuilds the site.
+# pointer, commits it to a branch, then opens and merges a pull request
+# (the main ruleset rejects direct pushes). The merge fires deploy.yml
+# on the new commit and rebuilds the site.
 #
 # Manual trigger (workflow_dispatch) is also exposed for ad-hoc bumps;
 # the job-level guard restricts it to the main branch.
@@ -45,12 +46,16 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v7
         with:
+          # Start from the current tip of main, not the SHA the dispatch
+          # was queued at, so a run that waited behind another bump
+          # doesn't branch from a stale main and conflict on merge.
+          ref: main
           submodules: recursive
-          # Use a dedicated PAT (Contents: write on this repo only) so
-          # the resulting push triggers deploy.yml — pushes made with
-          # the default GITHUB_TOKEN don't fire other workflow runs by
-          # design. Distinct from PERSONAL_ACCESS_TOKEN (used by
-          # slack_submit.yml) so the two flows can be rotated
+          # Use a dedicated PAT (Contents: write and Pull requests: write
+          # on this repo only) so the resulting merge triggers deploy.yml
+          # — merges made with the default GITHUB_TOKEN don't fire other
+          # workflow runs by design. Distinct from PERSONAL_ACCESS_TOKEN
+          # (used by slack_submit.yml) so the two flows can be rotated
           # independently.
           token: ${{ secrets.SKILLS_BUMP_TOKEN }}
 
@@ -93,22 +98,40 @@ jobs:
         if: steps.bump.outputs.changed == 'true'
         run: npm run build
 
-      - name: Commit and push
+      - name: Commit and merge through a pull request
         if: steps.bump.outputs.changed == 'true'
         env:
+          GH_TOKEN: ${{ secrets.SKILLS_BUMP_TOKEN }}
           NEW_SHA: ${{ steps.bump.outputs.sha }}
           NEW_MSG: ${{ steps.bump.outputs.msg }}
+          # One fixed branch: if a run fails before merging, the next run
+          # force-pushes over it and reuses the PR left open.
+          BRANCH: automation/bump-skills-vendor
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git switch -c "$BRANCH"
           git add _skills-vendor
+          TITLE="chore: bump _skills-vendor to $NEW_SHA"
           # Build the commit message in a temp file so quoting / special
           # characters in the upstream subject can't break the shell.
           MSG_FILE="$(mktemp)"
           {
-            printf 'chore: bump _skills-vendor to %s\n\n' "$NEW_SHA"
+            printf '%s\n\n' "$TITLE"
             printf 'Upstream: %s\n' "$NEW_MSG"
           } > "$MSG_FILE"
           git commit -F "$MSG_FILE"
           rm -f "$MSG_FILE"
-          git push
+          git push --force origin "$BRANCH"
+
+          PR_URL="$(gh pr list --head "$BRANCH" --base main --state open --json url --jq '.[0].url // empty')"
+          if [ -n "$PR_URL" ]; then
+            gh pr edit "$PR_URL" --title "$TITLE"
+          else
+            PR_URL="$(gh pr create --base main --head "$BRANCH" --title "$TITLE" \
+              --body "Automated bump to Lullabot/lullabot-skills@${NEW_SHA}, opened by the \`bump-skills\` workflow. The workflow merges it as soon as it's open.")"
+          fi
+          # The ruleset requires a pull request but no approvals or
+          # status checks, so the PR can merge right away. The repo
+          # deletes the branch on merge.
+          gh pr merge "$PR_URL" --squash
