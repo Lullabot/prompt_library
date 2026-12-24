@@ -6,7 +6,7 @@ const os = require('os');
 
 const { execFileSync } = require('child_process');
 
-const { readSkill, buildPageContent, gitMetaForSkill, VALID_DISCIPLINES, GenerateSkillsError } = require('./generate-skill-pages');
+const { discoverSkills, readSkill, buildPageContent, gitMetaForSkill, VALID_DISCIPLINES, GenerateSkillsError } = require('./generate-skill-pages');
 
 // These tests rely on the lullabot-skills submodule being initialized.
 // They exercise the real fixtures rather than synthesizing fake ones,
@@ -14,8 +14,13 @@ const { readSkill, buildPageContent, gitMetaForSkill, VALID_DISCIPLINES, Generat
 
 const VENDOR_DIR = path.resolve(__dirname, '..', '_skills-vendor');
 
+// Upstream may keep a skill in any supported layout, so look it up by name.
+function vendorSkill(name) {
+  return discoverSkills(VENDOR_DIR).find((dir) => path.basename(dir) === name);
+}
+
 function vendorAvailable() {
-  return fs.existsSync(path.join(VENDOR_DIR, 'cloudflare-tunnel', 'SKILL.md'));
+  return Boolean(vendorSkill('cloudflare-tunnel'));
 }
 
 test('VALID_DISCIPLINES contains the seven disciplines', () => {
@@ -30,7 +35,7 @@ test('VALID_DISCIPLINES contains the seven disciplines', () => {
 });
 
 test('readSkill loads SKILL.md + meta.yml correctly', { skip: !vendorAvailable() }, () => {
-  const skill = readSkill('cloudflare-tunnel');
+  const skill = readSkill(vendorSkill('cloudflare-tunnel'));
   assert.equal(skill.name, 'cloudflare-tunnel');
   assert.equal(skill.meta.discipline, 'development');
   assert.equal(skill.meta.title, 'Cloudflare Tunnel');
@@ -40,7 +45,7 @@ test('readSkill loads SKILL.md + meta.yml correctly', { skip: !vendorAvailable()
 });
 
 test('buildPageContent wraps SKILL.md body in five backticks', { skip: !vendorAvailable() }, () => {
-  const skill = readSkill('cloudflare-tunnel');
+  const skill = readSkill(vendorSkill('cloudflare-tunnel'));
   const page = buildPageContent(skill);
 
   // Must have outer prompt-library frontmatter
@@ -58,7 +63,7 @@ test('buildPageContent wraps SKILL.md body in five backticks', { skip: !vendorAv
 });
 
 test('buildPageContent preserves optional version fields when present', { skip: !vendorAvailable() }, () => {
-  const skill = readSkill('gws-cli');
+  const skill = readSkill(vendorSkill('gws-cli'));
   const page = buildPageContent(skill);
   assert.match(page, /version: 1\.1\.0/);
   assert.match(page, /lastUpdated:/);
@@ -82,15 +87,74 @@ test('buildPageContent omits version fields when absent (and no git history)', (
   }
 });
 
-function makeFixture(files) {
+// Writes the same files into each folder in `skillDirs` (relative to the
+// fixture's vendor dir).
+function makeFixture(files, skillDirs = ['bad-skill']) {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'skill-test-'));
-  const skillDir = path.join(tmp, 'bad-skill');
-  fs.mkdirSync(skillDir);
-  for (const [name, contents] of Object.entries(files)) {
-    fs.writeFileSync(path.join(skillDir, name), contents);
+  for (const skillDir of skillDirs) {
+    fs.mkdirSync(path.join(tmp, skillDir), { recursive: true });
+    for (const [name, contents] of Object.entries(files)) {
+      fs.writeFileSync(path.join(tmp, skillDir, name), contents);
+    }
   }
-  return { vendorDir: tmp, skillDir, cleanup: () => fs.rmSync(tmp, { recursive: true, force: true }) };
+  return { vendorDir: tmp, cleanup: () => fs.rmSync(tmp, { recursive: true, force: true }) };
 }
+
+test('discoverSkills finds skills in every layout, sorted by name, and readSkill reads them', () => {
+  const { vendorDir, cleanup } = makeFixture(
+    {
+      'SKILL.md': '---\nname: x\ndescription: y\n---\n# x\n',
+      'meta.yml': 'title: X\ndiscipline: development\ndate: "2025-01-01"\n',
+    },
+    [
+      'c-root',
+      'skills/b-standalone',
+      'plugins/some-plugin/skills/a-bundled',
+      // Not skills: hidden folders, and folders outside the known locations.
+      '.claude/skills/hidden',
+      '.hidden',
+      'skills/.hidden',
+      'plugins/.hidden/skills/nope',
+      'plugins/some-plugin/agents/nope',
+      'skills/b-standalone/references/nope',
+    ]
+  );
+  fs.mkdirSync(path.join(vendorDir, 'skills', 'no-skill-md'));
+  fs.mkdirSync(path.join(vendorDir, 'plugins', 'agents-only-plugin'));
+  try {
+    const dirs = discoverSkills(vendorDir);
+    assert.deepEqual(dirs, [
+      'plugins/some-plugin/skills/a-bundled',
+      'skills/b-standalone',
+      'c-root',
+    ]);
+    assert.deepEqual(
+      dirs.map((dir) => readSkill(dir, vendorDir).name),
+      ['a-bundled', 'b-standalone', 'c-root']
+    );
+  } finally {
+    cleanup();
+  }
+});
+
+test('discoverSkills rejects a skill name found in two places and names both folders', () => {
+  const { vendorDir, cleanup } = makeFixture(
+    { 'SKILL.md': '---\nname: twin\ndescription: y\n---\n# x\n' },
+    ['skills/twin', 'plugins/some-plugin/skills/twin']
+  );
+  try {
+    assert.throws(
+      () => discoverSkills(vendorDir),
+      (err) =>
+        err instanceof GenerateSkillsError &&
+        /"twin"/.test(err.message) &&
+        err.message.includes('skills/twin/ and ') &&
+        err.message.includes('plugins/some-plugin/skills/twin/')
+    );
+  } finally {
+    cleanup();
+  }
+});
 
 test('readSkill rejects discipline with no supported value', () => {
   const { vendorDir, cleanup } = makeFixture({
@@ -264,7 +328,12 @@ function makeGitFixture() {
   execFileSync('git', ['init', '--quiet', '-b', 'main', tmp], { env });
   execFileSync('git', ['-C', tmp, 'config', 'commit.gpgsign', 'false'], { env });
 
-  function commit({ files, message, date }) {
+  // `moves` maps old folder -> new folder, applied with `git mv`.
+  function commit({ files = {}, moves = {}, message, date }) {
+    for (const [from, to] of Object.entries(moves)) {
+      fs.mkdirSync(path.dirname(path.join(tmp, to)), { recursive: true });
+      execFileSync('git', ['-C', tmp, 'mv', from, to], { env });
+    }
     for (const [filePath, content] of Object.entries(files)) {
       const abs = path.join(tmp, filePath);
       fs.mkdirSync(path.dirname(abs), { recursive: true });
@@ -371,6 +440,58 @@ test('gitMetaForSkill respects scoped User-Facing-Change[<name>] trailers', () =
     const b = gitMetaForSkill('b', vendorDir);
     assert.deepEqual(b.changelog, [
       { date: '2026-04-01', summary: 'Renamed b helper script' },
+    ]);
+  } finally {
+    cleanup();
+  }
+});
+
+test('a skill keeps its changelog as it moves between layouts', () => {
+  const { vendorDir, commit, cleanup } = makeGitFixture();
+  try {
+    commit({
+      files: {
+        'mine/SKILL.md': '---\nname: mine\ndescription: x\n---\n# m\n',
+        'mine/meta.yml': 'title: Mine\ndiscipline: development\ndate: "2025-01-01"\n',
+        'other/SKILL.md': '---\nname: other\ndescription: x\n---\n# o\n',
+      },
+      message: 'Initial\n\nUser-Facing-Change[mine]: Initial release\n',
+      date: '2026-01-15T12:00:00Z',
+    });
+    commit({
+      moves: { mine: 'skills/mine', other: 'skills/other' },
+      message:
+        'Move skills\n\n' +
+        'User-Facing-Change[mine]: Moved to skills/\n' +
+        'User-Facing-Change[other]: Moved other to skills/\n',
+      date: '2026-02-01T12:00:00Z',
+    });
+
+    const afterFirstMove = [
+      { date: '2026-02-01', summary: 'Moved to skills/' },
+      { date: '2026-01-15', summary: 'Initial release' },
+    ];
+    const standalone = readSkill('skills/mine', vendorDir);
+    assert.equal(standalone.meta.lastUpdated, '2026-02-01');
+    assert.deepEqual(standalone.meta.changelog, afterFirstMove);
+
+    commit({
+      moves: { 'skills/mine': 'plugins/some-plugin/skills/mine' },
+      message: 'Bundle mine\n\nUser-Facing-Change: Moved into some-plugin\n',
+      date: '2026-03-10T12:00:00Z',
+    });
+    // A neighbour in the same plugin must not leak into this skill's history.
+    commit({
+      files: { 'plugins/some-plugin/skills/neighbour/SKILL.md': '---\nname: neighbour\ndescription: x\n---\n' },
+      message: 'Add neighbour\n\nUser-Facing-Change: Added neighbour\n',
+      date: '2026-04-01T12:00:00Z',
+    });
+
+    const bundled = readSkill('plugins/some-plugin/skills/mine', vendorDir);
+    assert.equal(bundled.meta.lastUpdated, '2026-03-10');
+    assert.deepEqual(bundled.meta.changelog, [
+      { date: '2026-03-10', summary: 'Moved into some-plugin' },
+      ...afterFirstMove,
     ]);
   } finally {
     cleanup();
