@@ -66,21 +66,31 @@ Prompt content here
 
 ### Skill Source: lullabot-skills submodule
 
-Skills are **not** authored directly in this repo. They live upstream in [Lullabot/lullabot-skills](https://github.com/Lullabot/lullabot-skills), which is also published as a Claude Code skill bundle (clone into any project's `.claude/skills/`). This repo consumes that bundle via a git submodule at `_skills-vendor/` and generates the discipline-organized skill pages at build time.
+Skills are **not** authored directly in this repo. They live upstream in [Lullabot/lullabot-skills](https://github.com/Lullabot/lullabot-skills), which people can also install from directly (see its README). This repo consumes that bundle via a git submodule at `_skills-vendor/` and generates the discipline-organized skill pages at build time.
 
 To edit a skill: open a PR against `Lullabot/lullabot-skills`. When it merges to `main`, the upstream `notify-prompt-library` workflow fires a `repository_dispatch` here, the `bump-skills` workflow updates the submodule pointer, and the site rebuilds — no manual bump needed.
 
-To add a new skill: add a folder to `Lullabot/lullabot-skills` containing `SKILL.md` + `meta.yml` (and any resource files). Same auto-bump flow picks it up on merge.
+To add a new skill: add a folder in one of the locations below to `Lullabot/lullabot-skills`, containing `SKILL.md` + `meta.yml` (and any resource files). Same auto-bump flow picks it up on merge.
 
 To bump manually (e.g. while developing locally): `git submodule update --remote _skills-vendor && git add _skills-vendor`.
 
 **Build flow:**
 1. `npm start` / `npm run build` triggers `prestart` / `prebuild` → `node scripts/generate-skill-pages.js`
-2. Generator walks `_skills-vendor/*/`, reads `SKILL.md` + `meta.yml`, writes `<discipline>/skills/<name>.md` (prompt-library frontmatter wrapping the SKILL.md body in five backticks) and copies resource files to `<discipline>/skills/<name>/`
-3. For each skill, generator queries `git log` of the submodule to derive `lastUpdated` (most recent commit touching the folder) and `changelog` entries from `User-Facing-Change:` commit trailers (see below). `meta.yml` values always win.
+2. Generator finds every skill folder in `_skills-vendor/` (see below), reads `SKILL.md` + `meta.yml`, writes `<discipline>/skills/<name>.md` (prompt-library frontmatter wrapping the SKILL.md body in five backticks) and copies resource files to `<discipline>/skills/<name>/`
+3. For each skill, generator queries `git log` of the submodule to derive `lastUpdated` (most recent commit touching the skill) and `changelog` entries from `User-Facing-Change:` commit trailers (see below). `meta.yml` values always win.
 4. Eleventy renders pages and (post-build) extracts raw `SKILL.md` + zip archives, same as before
 
 Generated skill files are gitignored. Don't edit them — the next build wipes and regenerates.
+
+**Skill discovery.** A skill is a non-hidden folder with a `SKILL.md` in any of these places in `_skills-vendor/`:
+
+- `<name>/`
+- `skills/<name>/`
+- `plugins/<plugin>/skills/<name>/`
+
+The folder name is the skill's name and decides its URL, so moving a skill between these places doesn't change its page. The same name in two places fails the build. Pages don't show which plugin a skill belongs to.
+
+**History across moves.** The `git log` queries match a skill by name in all three locations (any plugin), so its changelog survives a move. Renaming a skill starts a new history. A move is itself a commit touching the skill, so it updates `lastUpdated`.
 
 **Changelog convention.** Commits to `lullabot-skills` that should surface on the public site include a `User-Facing-Change:` trailer:
 

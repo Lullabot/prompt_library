@@ -2,10 +2,11 @@
 /**
  * Generate prompt-library skill pages from the lullabot-skills submodule.
  *
- * For each `<name>/` folder in `_skills-vendor/`, reads SKILL.md + meta.yml,
- * then writes `<discipline>/skills/<name>.md` (with prompt-library frontmatter
- * wrapping the SKILL.md body in five backticks) plus copies the skill's
- * resource files to `<discipline>/skills/<name>/`.
+ * For each skill folder in `_skills-vendor/` (`<name>/`, `skills/<name>/` or
+ * `plugins/<plugin>/skills/<name>/`), reads SKILL.md + meta.yml, then writes
+ * `<discipline>/skills/<name>.md` (with prompt-library frontmatter wrapping
+ * the SKILL.md body in five backticks) plus copies the skill's resource files
+ * to `<discipline>/skills/<name>/`.
  *
  * Generated files are gitignored. The build runs this in `prebuild`, and
  * `npm start` runs it once at startup.
@@ -36,20 +37,56 @@ function fail(msg) {
   throw new GenerateSkillsError(msg);
 }
 
-function isSkillDir(entry) {
-  if (!entry.isDirectory()) return false;
-  if (entry.name.startsWith('.')) return false;
-  const skillMd = path.join(VENDOR_DIR, entry.name, 'SKILL.md');
-  return fs.existsSync(skillMd);
+// Names of the non-hidden folders in `dir`, or [] when `dir` doesn't exist.
+function listDirs(dir) {
+  if (!fs.existsSync(dir)) return [];
+  return fs.readdirSync(dir, { withFileTypes: true })
+    .filter((entry) => entry.isDirectory() && !entry.name.startsWith('.'))
+    .map((entry) => entry.name);
 }
 
-// Walk git history of a skill folder and collect:
+// Find every skill folder in the submodule, in any layout lullabot-skills
+// uses:
+//   - <name>/
+//   - skills/<name>/
+//   - plugins/<plugin>/skills/<name>/
+//
+// Returns paths relative to `vendorDir`, sorted by skill name. The name is the
+// folder's basename and decides the page's URL, so it must be unique.
+function discoverSkills(vendorDir = VENDOR_DIR) {
+  const parents = [
+    '',
+    'skills',
+    ...listDirs(path.join(vendorDir, 'plugins')).map((plugin) => `plugins/${plugin}/skills`),
+  ];
+
+  const byName = new Map();
+  for (const parent of parents) {
+    for (const name of listDirs(path.join(vendorDir, parent))) {
+      const skillPath = path.posix.join(parent, name);
+      if (!fs.existsSync(path.join(vendorDir, skillPath, 'SKILL.md'))) continue;
+      if (byName.has(name)) {
+        fail(
+          `Duplicate skill name "${name}" — found in ${byName.get(name)}/ and ${skillPath}/. ` +
+          `Skill names must be unique across the whole bundle.`
+        );
+      }
+      byName.set(name, skillPath);
+    }
+  }
+  return [...byName.keys()].sort().map((name) => byName.get(name));
+}
+
+// Walk git history of a skill and collect:
 //   - lastUpdated: commit date (YYYY-MM-DD) of the most recent commit that
-//     touched any file in <skillDir>/
+//     touched any file in the skill's folder
 //   - changelog:   array of { date, summary } entries, one per
 //     `User-Facing-Change:` (or `User-Facing-Change[<name>]:`) trailer line
 //     in commit messages of commits that touched this skill folder.
 //     Newest first.
+//
+// History is matched by skill name in every location a skill can have had, not
+// just its current folder, so it survives moves between layouts and plugins.
 //
 // Unscoped trailers apply to this skill. Scoped trailers apply only when
 // the bracketed name matches `skillName`. This lets multi-skill commits
@@ -59,12 +96,18 @@ function isSkillDir(entry) {
 // `{ lastUpdated: null, changelog: [] }` so the rest of the build can
 // continue. meta.yml values always win over git-derived values.
 function gitMetaForSkill(skillName, vendorDir) {
+  const pathspecs = [
+    `${skillName}/`,
+    `skills/${skillName}/`,
+    `:(glob)plugins/*/skills/${skillName}/**`,
+  ];
+
   // Cheap: just the last commit's date.
   let lastUpdated = null;
   try {
     const out = execFileSync(
       'git',
-      ['-C', vendorDir, 'log', '-1', '--format=%cs', '--', `${skillName}/`],
+      ['-C', vendorDir, 'log', '-1', '--format=%cs', '--', ...pathspecs],
       { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }
     ).trim();
     if (out) lastUpdated = out;
@@ -91,7 +134,7 @@ function gitMetaForSkill(skillName, vendorDir) {
         '--extended-regexp',
         `--pretty=format:%cs${FIELD_SEP}%B${RECORD_SEP}`,
         '--',
-        `${skillName}/`,
+        ...pathspecs,
       ],
       { encoding: 'utf8', maxBuffer: 10 * 1024 * 1024, stdio: ['ignore', 'pipe', 'ignore'] }
     );
@@ -128,8 +171,11 @@ function gitMetaForSkill(skillName, vendorDir) {
   return { lastUpdated, changelog };
 }
 
-function readSkill(skillName, vendorDir = VENDOR_DIR) {
-  const skillDir = path.join(vendorDir, skillName);
+// `skillPath` is a folder relative to `vendorDir`, as returned by
+// discoverSkills().
+function readSkill(skillPath, vendorDir = VENDOR_DIR) {
+  const skillName = path.basename(skillPath);
+  const skillDir = path.join(vendorDir, skillPath);
   const skillMdPath = path.join(skillDir, 'SKILL.md');
   const metaPath = path.join(skillDir, 'meta.yml');
   const rel = path.relative(path.dirname(vendorDir), skillDir);
@@ -263,18 +309,17 @@ function main() {
     );
   }
 
-  const entries = fs.readdirSync(VENDOR_DIR, { withFileTypes: true });
-  const skillEntries = entries.filter(isSkillDir);
+  const skillPaths = discoverSkills();
 
-  if (skillEntries.length === 0) {
+  if (skillPaths.length === 0) {
     fail(`No skills found in _skills-vendor/. Is the submodule initialized?`);
   }
 
   cleanGeneratedSkills();
 
   const generated = [];
-  for (const entry of skillEntries) {
-    const skill = readSkill(entry.name);
+  for (const skillPath of skillPaths) {
+    const skill = readSkill(skillPath);
     const targetMdPath = path.join(
       ROOT,
       skill.meta.discipline,
@@ -319,4 +364,4 @@ if (require.main === module) {
   }
 }
 
-module.exports = { readSkill, buildPageContent, gitMetaForSkill, VALID_DISCIPLINES, GenerateSkillsError };
+module.exports = { discoverSkills, readSkill, buildPageContent, gitMetaForSkill, VALID_DISCIPLINES, GenerateSkillsError };
