@@ -1,13 +1,13 @@
-{# Promotes the lullabot-skills Claude Code bundle install command.
+{# Promotes the install command for the lullabot-skills bundle.
    Used on the home page and on /skills/. The copy button is wired by
    assets/js/main.js through its data-copy attribute. #}
-{% set skillsBundleCmd = "git clone https://github.com/Lullabot/lullabot-skills.git .claude/skills" %}
+{% set skillsBundleCmd = "npx skills@1.11.0 add Lullabot/lullabot-skills" %}
 <section class="ds-panel pl-install" aria-labelledby="skills-bundle-title">
   <div>
-    <p class="ds-eyebrow pl-mb-16">Claude Code skills bundle</p>
-    <h2 id="skills-bundle-title" class="ds-section-title">Install all skills at once</h2>
+    <p class="ds-eyebrow pl-mb-16">Skills bundle</p>
+    <h2 id="skills-bundle-title" class="ds-section-title">Install skills with one command</h2>
     <p class="ds-section-note">
-      Every skill is bundled in <a class="ds-link" href="https://github.com/Lullabot/lullabot-skills" target="_blank" rel="noopener">Lullabot/lullabot-skills</a>. Clone it into <code>.claude/skills/</code> and Claude Code picks them all up automatically.
+      Every skill is bundled in <a class="ds-link" href="https://github.com/Lullabot/lullabot-skills" target="_blank" rel="noopener">Lullabot/lullabot-skills</a>. Run this from the root of your project to choose which skills to install, and for which agents.
     </p>
   </div>
   <div class="pl-command">
